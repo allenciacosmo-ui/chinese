@@ -102,7 +102,7 @@ body[data-theme="dark"] .pill{background:#233329;color:#b2c7b9}
 <div class="wrap">
 <header>
  <div class="brand"><div class="logo">汉</div><div><div class="eyebrow">Vocabulary learning workspace</div><h1>Chinese HSK Studio</h1><p>HSK 1 · 2 · 3 · 4 · 5 · Flashcards & games</p></div></div>
- <nav class="tabs"><button class="tab active" id="tabStudy" onclick="setView('study')">▣ Học flashcard</button><button class="tab" id="tabGame" onclick="setView('game')">♟ Chơi game</button><button class="tab" id="tabExam" onclick="setView('exam')">📝 Luyện đề</button><button class="tab" id="tabStats" onclick="setView('stats')">📊 Thống kê</button><button class="tab" id="tabManage" onclick="setView('manage')">＋ Quản lý từ</button></nav><button class="secondary" id="themeToggle" onclick="toggleTheme()" title="Đổi giao diện">☀ Sáng</button>
+ <nav class="tabs"><button class="tab active" id="tabStudy" onclick="setView('study')">▣ Học flashcard</button><button class="tab" id="tabGame" onclick="setView('game')">♟ Chơi game</button> <button class="tab" id="tabStats" onclick="setView('stats')">📊 Thống kê</button><button class="tab" id="tabManage" onclick="setView('manage')">＋ Quản lý từ</button></nav><button class="secondary" id="themeToggle" onclick="toggleTheme()" title="Đổi giao diện">☀ Sáng</button>
 </header>
 <div class="streak-bar" id="streakBar">
   <div class="streak-main">
@@ -194,28 +194,6 @@ body[data-theme="dark"] .pill{background:#233329;color:#b2c7b9}
 
  <div class="sub" id="gameModeDesc">Ghép chữ Hán với nghĩa tiếng Việt.</div>
  <div id="gameArea"></div>
-</section>
-<section id="examView" class="panel hidden">
-  <div class="panel-head">
-    <div>
-      <h3>Luyện đề · Dịch câu tiếng Trung (HSK)</h3>
-      <div class="sub">Dịch câu 2 chiều Trung–Việt & tự động kiểm tra từ khóa trọng tâm</div>
-    </div>
-    <span class="pill" id="trProgressPill">0 / 0 câu đạt</span>
-  </div>
-  <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:16px">
-    <div style="min-width:250px;flex:1;max-width:340px">
-      <label for="trModeSelect" style="margin-top:0">Chế độ luyện dịch (5 câu/lượt)</label>
-      <select id="trModeSelect" onchange="startTranslationSession()">
-        <option value="mix">Hỗn hợp 2 chiều (Trung–Việt & Việt–Trung)</option>
-        <option value="zh-vi">Chỉ Trung → Việt</option>
-        <option value="vi-zh">Chỉ Việt → Trung</option>
-        <option value="retry">Ôn lại các câu “Cần luyện lại”</option>
-      </select>
-    </div>
-    <button class="secondary" onclick="startTranslationSession()">↻ Tạo lượt 5 câu mới</button>
-  </div>
-  <div id="examArea"></div>
 </section>
 <section id="manageView" class="panel hidden">
  <div class="panel-head"><div><h3>Quản lý bộ từ vựng</h3><div class="sub">Quản lý 5 nhóm HSK 1, HSK 2, HSK 3, HSK 4, HSK 5 hoặc tạo thêm nhóm/bài mới.</div></div></div>
@@ -362,7 +340,7 @@ function selectStatus(s) {
 
 function setView(v) {
   view = v;
-  ["study", "game", "exam", "stats", "manage"].forEach(x => {
+  ["study", "game", "stats", "manage"].forEach(x => {
     const el = document.getElementById(x + "View");
     const tab = document.getElementById("tab" + x[0].toUpperCase() + x.slice(1));
     if (el) el.classList.toggle("hidden", x !== v);
@@ -370,7 +348,6 @@ function setView(v) {
   });
   if (v === "study") renderCard();
   if (v === "game") startGame();
-  if (v === "exam") renderTranslationSession();
   if (v === "stats") renderStreakAndStats();
   if (v === "manage") renderManage();
 }
@@ -1095,184 +1072,6 @@ document.addEventListener("keydown", e => {
     flipCard();
   }
 });
-
-// Mảng câu luyện dịch (có thể bổ sung câu HSK sau theo mẫu:
-// { id: "tr1", dir: "zh-vi", topic: "HSK 1", source: "我每天学习中文。", reference: "Tôi học tiếng Trung mỗi ngày.", trapNote: "...", checks: [{ label: "...", accept: ["tiếng trung"] }] })
-const translationBank = [];
-
-let trSession = [], trIndex = 0, trChecked = false, trDone = false, trLastResult = null;
-
-function getTrStatus() {
-  if (!db.translationStatus) db.translationStatus = {};
-  return db.translationStatus;
-}
-
-function normTr(s) {
-  return String(s || "")
-    .toLowerCase()
-    .replace(/[.,:;!?'"“”‘’()。，、；：？！（）]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function startTranslationSession() {
-  const modeVal = document.getElementById("trModeSelect")?.value || "mix";
-  const st = getTrStatus();
-  let pool = translationBank.slice();
-  if (modeVal === "zh-vi") pool = pool.filter(q => q.dir === "zh-vi");
-  else if (modeVal === "vi-zh") pool = pool.filter(q => q.dir === "vi-zh");
-  else if (modeVal === "retry") pool = pool.filter(q => st[q.id] === "retry");
-
-  const retry = shuffle(pool.filter(q => st[q.id] === "retry"));
-  const fresh = shuffle(pool.filter(q => !st[q.id]));
-  const passed = shuffle(pool.filter(q => st[q.id] === "pass"));
-  trSession = [...retry, ...fresh, ...passed].slice(0, 5);
-  trIndex = 0;
-  trChecked = false;
-  trDone = false;
-  trLastResult = null;
-  renderTranslationSession();
-}
-
-function checkTranslation() {
-  if (trChecked || !trSession.length) return;
-  const inp = document.getElementById("trInput");
-  if (!inp) return;
-  const raw = inp.value.trim();
-  if (!raw) { alert("Hãy nhập bản dịch của bạn trước khi kiểm tra."); return; }
-
-  const q = trSession[trIndex];
-  const norm = normTr(raw);
-  const results = q.checks.map(c => {
-    const matched = c.accept.find(k => norm.includes(normTr(k)));
-    const warned = !matched && c.warn ? c.warn.find(w => norm.includes(normTr(w))) : null;
-    return { check: c, ok: !!matched, matched, warned };
-  });
-
-  trChecked = true;
-  trLastResult = results;
-  renderTranslationSession(raw);
-}
-
-function markTranslation(status) {
-  if (!trSession.length) return;
-  const q = trSession[trIndex];
-  getTrStatus()[q.id] = status;
-  save();
-  if (trIndex >= trSession.length - 1) {
-    trDone = true;
-    renderTranslationSession();
-  } else {
-    trIndex++;
-    trChecked = false;
-    trLastResult = null;
-    renderTranslationSession();
-  }
-}
-
-function renderTranslationSession(savedDraft = "") {
-  if (!trSession.length && !trDone && translationBank.length) {
-    const modeVal = document.getElementById("trModeSelect")?.value || "mix";
-    if (modeVal !== "retry") { startTranslationSession(); return; }
-  }
-
-  const st = getTrStatus();
-  const passCount = Object.values(st).filter(v => v === "pass").length;
-  const pill = document.getElementById("trProgressPill");
-  if (pill) pill.textContent = `${passCount} / ${translationBank.length} câu đạt`;
-
-  const area = document.getElementById("examArea");
-  if (!area) return;
-
-  if (!translationBank.length) {
-    area.innerHTML = `<div class="quiz-question" style="text-align:center"><p class="muted" style="margin:0">Chưa có câu luyện dịch nào. Khi bạn cung cấp từ vựng/câu mẫu, mình sẽ bổ sung vào đây.</p></div>`;
-    return;
-  }
-
-  if (!trSession.length) {
-    area.innerHTML = `<div class="quiz-question" style="text-align:center">
-      <p class="muted" style="margin:0">Bạn chưa có câu nào đang đánh dấu “Cần luyện lại”.</p>
-      <button style="margin-top:12px" onclick="document.getElementById('trModeSelect').value='mix';startTranslationSession()">Luyện lượt 5 câu hỗn hợp</button>
-    </div>`;
-    return;
-  }
-
-  if (trDone) {
-    const retryLeft = trSession.filter(q => st[q.id] === "retry").length;
-    const passSession = trSession.filter(q => st[q.id] === "pass").length;
-    area.innerHTML = `<div class="quiz-question" style="text-align:center">
-      <div style="font-size:36px">📝</div>
-      <h2 style="margin:6px">Hoàn thành lượt dịch: ${passSession} / ${trSession.length} câu đạt</h2>
-      <p class="muted">${retryLeft ? `Có ${retryLeft} câu bạn đánh dấu “Cần luyện lại”.` : "Tuyệt vời! Bạn đã đạt toàn bộ lượt này."}</p>
-      <div style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-        <button onclick="startTranslationSession()">Luyện lượt 5 câu mới</button>
-        ${retryLeft ? `<button class="danger" onclick="document.getElementById('trModeSelect').value='retry';startTranslationSession()">↻ Ôn lại ${retryLeft} câu vừa đánh dấu</button>` : ""}
-      </div>
-    </div>`;
-    return;
-  }
-
-  const q = trSession[trIndex];
-  const curStatus = st[q.id];
-  const statusBadge = curStatus === "pass"
-    ? `<span class="pill" style="background:#173b2d;color:#a5f0c8">Đã đạt ✓</span>`
-    : curStatus === "retry"
-      ? `<span class="pill" style="background:#422629;color:var(--red)">Cần luyện lại ↻</span>`
-      : `<span class="pill">Câu mới</span>`;
-
-  let resultHtml = "";
-  if (trChecked && trLastResult) {
-    const okCount = trLastResult.filter(r => r.ok).length;
-    const warns = trLastResult.filter(r => r.warned && r.check.warnMsg);
-    resultHtml = `
-      <div style="margin-top:14px">
-        <div class="sub"><b>Kết quả tự kiểm tra từ khóa:</b> khớp ${okCount} / ${trLastResult.length} tiêu chí</div>
-        <div class="tr-checklist">
-          ${trLastResult.map(r => `
-            <div class="tr-check ${r.ok ? "ok" : "miss"}">
-              <span>${r.ok ? "✓" : "✕"} ${esc(r.check.label)}</span>
-              <small>${r.ok ? `Khớp: “${esc(r.matched)}”` : `Gợi ý: ${esc(r.check.accept.slice(0, 2).join(" / "))}`}</small>
-            </div>
-          `).join("")}
-        </div>
-        ${warns.map(w => `<div class="tr-warn">⚠ ${esc(w.check.warnMsg)}</div>`).join("")}
-        <div class="tr-box">
-          <b>Bản dịch chuẩn tham khảo</b>
-          <div>${esc(q.reference)}</div>
-        </div>
-        ${q.trapNote ? `<div class="tr-box"><b>Lưu ý ngữ pháp & từ vựng</b><div class="sub" style="color:var(--ink)">${esc(q.trapNote)}</div></div>` : ""}
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px">
-          <span class="sub">Tự đánh giá câu này để lưu tiến độ:</span>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="danger" onclick="markTranslation('retry')">↻ Cần luyện lại</button>
-            <button onclick="markTranslation('pass')">✓ Đạt · Câu tiếp theo →</button>
-          </div>
-        </div>
-      </div>
-    `;
-  }
-
-  area.innerHTML = `
-    <div class="sub">Câu ${trIndex + 1} / ${trSession.length}</div>
-    <div class="progress"><span style="width:${trIndex / trSession.length * 100}%"></span></div>
-    <div class="tr-meta">
-      <div class="tr-badges">
-        <span class="tr-dir ${q.dir === "vi-zh" ? "vien" : ""}">${q.dir === "zh-vi" ? "Trung → Việt" : "Việt → Trung"}</span>
-        <span class="pill">${esc(q.topic)}</span>
-      </div>
-      ${statusBadge}
-    </div>
-    <div class="quiz-question" style="margin-top:8px">${esc(q.source)}</div>
-    <textarea id="trInput" rows="4" ${trChecked ? "disabled" : ""} placeholder="${q.dir === "zh-vi" ? "Nhập bản dịch tiếng Việt đầy đủ..." : "Nhập câu tiếng Trung đầy đủ..."}">${esc(savedDraft)}</textarea>
-    ${trChecked ? "" : `<div style="margin-top:12px"><button onclick="checkTranslation()">Kiểm tra từ khóa & cấu trúc</button></div>`}
-    ${resultHtml}
-  `;
-
-  if (!trChecked) {
-    const inp = document.getElementById("trInput");
-    if (inp) inp.focus();
-  }
-}
 
 function getSheetUrl() {
   return (localStorage.getItem("chineseHskSheetUrl") || "").trim();

@@ -230,7 +230,20 @@ body[data-theme="dark"] .pill{background:#233329;color:#b2c7b9}
  <label>Câu ví dụ tiếng Trung</label><input id="entryExample" placeholder="Ví dụ: 我每天学习中文。">
  <label>Ghi chú / giải thích ngữ cảnh (cho game)</label><input id="entryDefinition" placeholder="Ví dụ: Động từ chỉ việc học kiến thức hoặc kỹ năng.">
  <div style="margin-top:14px"><button onclick="addWord()">Lưu từ vựng</button> <button class="secondary" onclick="exportData()">Xuất dữ liệu JSON</button><button class="secondary" onclick="document.getElementById('importFile').click()">Nhập dữ liệu JSON</button><input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importData(event)"></div>
- <div class="notice">Lưu ý: dữ liệu được lưu cục bộ trong trình duyệt. Hãy xuất JSON để sao lưu hoặc chuyển sang máy khác.</div>
+ <div class="notice">Lưu ý: dữ liệu được lưu cục bộ trong trình duyệt. Bạn có thể kết nối Google Sheets bên dưới để đồng bộ 2 chiều trực tiếp.</div>
+ <div class="sidebox" style="margin-top:16px">
+   <h4 style="margin-bottom:4px">☁ Kết nối Google Sheets (Đồng bộ 2 chiều)</h4>
+   <p class="sub" style="margin-top:0">Dán URL Web App từ Apps Script rồi bấm Lưu link.</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+     <input id="sheetUrl" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1;min-width:240px">
+     <button class="secondary" onclick="saveSheetUrl()">Lưu link</button>
+   </div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+     <button onclick="syncFromSheet()">↻ Kéo từ Sheet về Web</button>
+     <button class="secondary" onclick="pushAllToSheet()">↑ Đẩy toàn bộ từ Web lên Sheet</button>
+   </div>
+   <div class="notice" id="sheetStatus">Chưa kết nối Google Sheets.</div>
+ </div>
  <hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><h3 style="font-size:16px">Từ trong phạm vi đang chọn</h3><div class="list" id="wordList"></div>
 </section>
 <footer class="notice" style="text-align:center;margin-top:24px">Chinese HSK Studio · Bản chạy độc lập, không cần internet.</footer>
@@ -1233,12 +1246,135 @@ function renderTranslationSession(savedDraft = "") {
   }
 }
 
+function getSheetUrl() {
+  return (localStorage.getItem("chineseHskSheetUrl") || "").trim();
+}
+
+function setSheetStatus(msg, isError = false) {
+  const el = document.getElementById("sheetStatus");
+  if (!el) return;
+  el.textContent = msg;
+  el.style.color = isError ? "var(--red)" : "var(--green)";
+}
+
+function saveSheetUrl() {
+  const inp = document.getElementById("sheetUrl");
+  if (!inp) return;
+  const url = inp.value.trim();
+  if (url && !url.startsWith("https://script.google.com/")) {
+    alert("Link chưa đúng định dạng Web App của Google Apps Script (bắt đầu bằng https://script.google.com/...).");
+    return;
+  }
+  localStorage.setItem("chineseHskSheetUrl", url);
+  setSheetStatus(url ? "Đã lưu link Google Sheets. Bạn có thể bấm 'Kéo từ Sheet về Web'." : "Đã xóa link Google Sheets.", false);
+}
+
+function initSheetBox() {
+  const url = getSheetUrl();
+  const inp = document.getElementById("sheetUrl");
+  if (inp) inp.value = url;
+  if (url) {
+    setSheetStatus("Đã lưu link kết nối. Bấm '↻ Kéo từ Sheet về Web' để đồng bộ mới nhất.");
+  }
+}
+
+async function syncFromSheet() {
+  const url = getSheetUrl();
+  if (!url) {
+    alert("Hãy dán link Web App Google Sheets và bấm 'Lưu link' trước.");
+    return;
+  }
+  setSheetStatus("Đang tải dữ liệu từ Google Sheets...");
+  try {
+    const res = await fetch(url, { method: "GET" });
+    const data = await res.json();
+    if (!data.ok || !Array.isArray(data.words)) throw new Error(data.error || "Dữ liệu trả về không hợp lệ");
+
+    const oldById = new Map(db.words.map(w => [w.id, w]));
+    const oldByKey = new Map(db.words.map(w => [`${w.group}|${w.term}|${w.meaning}`, w]));
+
+    const newWords = data.words.map(item => {
+      const prev = oldById.get(item.id) || oldByKey.get(`${item.group}|${item.term}|${item.meaning}`);
+      return {
+        id: item.id,
+        group: item.group || "hsk1",
+        part: item.part || "Bài 1",
+        term: item.term || "",
+        pinyin: item.pinyin || "",
+        meaning: item.meaning || "",
+        syn: item.syn || "",
+        ant: item.ant || "",
+        example: item.example || "",
+        definition: item.definition || "",
+        rating: prev ? prev.rating : null,
+        wrongCount: prev ? (prev.wrongCount || 0) : 0
+      };
+    });
+
+    db.groups.forEach(g => {
+      const partsInGroup = [...new Set(newWords.filter(w => w.group === g.id).map(w => w.part).filter(Boolean))];
+      g.parts = partsInGroup.length ? partsInGroup : ["Bài 1"];
+    });
+
+    db.words = newWords;
+    save();
+    selectedPart = "all";
+    refreshAll();
+    setSheetStatus(`✓ Đã đồng bộ ${newWords.length} từ từ Google Sheets lúc ${new Date().toLocaleTimeString("vi-VN")}.`);
+  } catch (err) {
+    setSheetStatus("✕ Lỗi đồng bộ từ Sheet: " + err.message, true);
+  }
+}
+
+async function appendWordToSheet(word) {
+  const url = getSheetUrl();
+  if (!url) return;
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "add", word })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      setSheetStatus(`✓ Đã lưu từ “${word.term}” lên Google Sheets.`);
+    } else {
+      setSheetStatus("✕ Lưu trên máy thành công, nhưng chưa ghi được lên Sheet.", true);
+    }
+  } catch (err) {
+    setSheetStatus("✕ Lưu trên máy thành công, nhưng không kết nối được Sheet.", true);
+  }
+}
+
+async function pushAllToSheet() {
+  const url = getSheetUrl();
+  if (!url) {
+    alert("Hãy dán link Web App Google Sheets và bấm 'Lưu link' trước.");
+    return;
+  }
+  if (!confirm(`Ghi đè toàn bộ ${db.words.length} từ hiện tại trên Web lên Google Sheets?`)) return;
+  setSheetStatus("Đang đẩy toàn bộ từ vựng lên Google Sheets...");
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "replaceAll", words: db.words })
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || "Ghi dữ liệu thất bại");
+    setSheetStatus(`✓ Đã đẩy ${data.count} từ lên Google Sheets thành công.`);
+  } catch (err) {
+    setSheetStatus("✕ Lỗi khi đẩy lên Sheet: " + err.message, true);
+  }
+}
+
 applyTheme(localStorage.getItem("chineseHskTheme") || "dark");
 renderGroups();
 buildDeck();
 renderManage();
 startGame();
 renderStreakAndStats();
+initSheetBox();
 </script>
 </body>
 </html>

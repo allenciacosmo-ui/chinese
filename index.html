@@ -240,7 +240,7 @@ body[data-theme="dark"] #drawCanvas{background:#111915;border-color:#354d3f}
     <option value="30">30 câu</option>
   </select>
 </div>
- <div class="modebar"><button class="active" data-mode="match" onclick="chooseMode('match',this)">Ghép từ</button><button data-mode="pinyin" onclick="chooseMode('pinyin',this)">Đọc Pinyin</button><button data-mode="listen" onclick="chooseMode('listen',this)">🎧 Nghe chọn từ</button><button data-mode="speed" onclick="chooseMode('speed',this)">⚡ Ghép tốc độ 5×2</button><button data-mode="guess" onclick="chooseMode('guess',this)">Đoán Hán tự</button><button data-mode="fill" onclick="chooseMode('fill',this)">Điền vào câu</button><button data-mode="context" onclick="chooseMode('context',this)">Ngữ cảnh</button><button data-mode="zhvi" onclick="chooseMode('zhvi',this)">Trung → Việt</button><button data-mode="vizh" onclick="chooseMode('vizh',this)">Việt → Trung</button></div>
+ <div class="modebar"><button class="active" data-mode="match" onclick="chooseMode('match',this)">Ghép từ</button><button data-mode="pinyin" onclick="chooseMode('pinyin',this)">Đọc Pinyin</button><button data-mode="listen" onclick="chooseMode('listen',this)">🎧 Nghe chọn từ</button><button data-mode="speed" onclick="chooseMode('speed',this)">⚡ Ghép tốc độ 5×2</button><button data-mode="guess" onclick="chooseMode('guess',this)">Đoán Hán tự</button><button data-mode="fill" onclick="chooseMode('fill',this)">Điền vào câu</button><button data-mode="vizh" onclick="chooseMode('vizh',this)">Việt → Trung</button></div>
 
  <div class="sub" id="gameModeDesc">Ghép chữ Hán với nghĩa tiếng Việt.</div>
  <div id="gameArea"></div>
@@ -359,7 +359,7 @@ function toggleTheme() {
   applyTheme(document.body.dataset.theme === "dark" ? "light" : "dark");
 }
 
-let selectedGroup = "hsk1",
+let selectedGroups = ["hsk1"],
   selectedPart = "all",
   selectedStatus = "all",
   view = "study",
@@ -382,6 +382,15 @@ function addDaysKey(days) {
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 }
 
+function isAllGroups() {
+  return selectedGroups.includes("all");
+}
+
+function selectedGroupLabel() {
+  if (isAllGroups()) return "Toàn bộ từ vựng";
+  return selectedGroups.map(id => db.groups.find(g => g.id === id)?.name).filter(Boolean).join(" + ") || "Chưa chọn nhóm";
+}
+
 function isWordDue(w) {
   if (w.rating === false) return true;
   if (w.rating === true) return !w.srsDue || w.srsDue <= todayKey();
@@ -390,7 +399,7 @@ function isWordDue(w) {
 
 function groupWords() {
   const list = db.words
-    .filter(w => selectedGroup === "all" || w.group === selectedGroup)
+    .filter(w => isAllGroups() || selectedGroups.includes(w.group))
     .filter(w => selectedPart === "all" || w.part === selectedPart)
     .filter(w => {
       if (selectedStatus === "due") return isWordDue(w);
@@ -429,10 +438,12 @@ function setView(v) {
 
 function renderGroups() {
   let el = document.getElementById("groupCards");
-  let html = `<button class="group ${selectedGroup === "all" ? "selected" : ""}" onclick="selectGroup('all','all')"><h3>Toàn bộ từ vựng</h3><p>HSK 1 · 2 · 3 · 4 · 5</p><div class="count">${db.words.length} từ</div></button>`;
+  const allOn = isAllGroups();
+  let html = `<button class="group ${allOn ? "selected" : ""}" onclick="selectGroup('all','all')"><h3>Toàn bộ từ vựng</h3><p>Nhấn từng thẻ HSK bên cạnh để chọn nhiều nhóm</p><div class="count">${db.words.length} từ</div></button>`;
   db.groups.forEach(g => {
     let n = db.words.filter(w => w.group === g.id).length;
-    html += `<button class="group ${selectedGroup === g.id ? "selected" : ""}" onclick="selectGroup('${g.id}','all')"><h3>${esc(g.name)}</h3><p>${esc(g.parts.join(" · "))}</p><div class="count">${n} từ</div></button>`;
+    const isSel = !allOn && selectedGroups.includes(g.id);
+    html += `<button class="group ${isSel ? "selected" : ""}" onclick="selectGroup('${g.id}','all')"><h3>${isSel ? "✓ " : ""}${esc(g.name)}</h3><p>${esc(g.parts.join(" · "))}</p><div class="count">${n} từ</div></button>`;
   });
   el.innerHTML = html;
   document.getElementById("totalStat").textContent = db.words.length;
@@ -441,17 +452,27 @@ function renderGroups() {
 
   let pf = document.getElementById("partFilter");
   if (pf) {
-    let parts = selectedGroup === "all"
-      ? [...new Set(db.groups.flatMap(g => g.parts))]
-      : (db.groups.find(g => g.id === selectedGroup)?.parts || []);
+    let targetGroups = allOn ? db.groups : db.groups.filter(g => selectedGroups.includes(g.id));
+    let parts = [...new Set(targetGroups.flatMap(g => g.parts))];
+    if (selectedPart !== "all" && !parts.includes(selectedPart)) selectedPart = "all";
     pf.innerHTML = '<option value="all">Tất cả Bài trong phạm vi</option>' + parts.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join("");
     pf.value = selectedPart;
   }
 }
 
 function selectGroup(g, p) {
-  selectedGroup = g;
-  selectedPart = p;
+  if (g === "all") {
+    selectedGroups = ["all"];
+  } else if (isAllGroups()) {
+    selectedGroups = [g];
+  } else if (selectedGroups.includes(g)) {
+    if (selectedGroups.length > 1) {
+      selectedGroups = selectedGroups.filter(x => x !== g);
+    }
+  } else {
+    selectedGroups = [...selectedGroups, g];
+  }
+  selectedPart = p || "all";
   renderGroups();
   if (view === "study") buildDeck();
   if (view === "game") startGame();
@@ -476,11 +497,11 @@ function buildDeck() {
 }
 
 function renderCard() {
-  let subLabel = (selectedGroup === "all" ? "Toàn bộ từ vựng" : db.groups.find(g => g.id === selectedGroup)?.name) + " · " + (selectedPart === "all" ? "Tất cả Bài" : selectedPart);
-  document.getElementById("studySubtitle").textContent = subLabel;
+let subLabel = selectedGroupLabel() + " · " + (selectedPart === "all" ? "Tất cả Bài" : selectedPart);
+document.getElementById("studySubtitle").textContent = subLabel;
 
-  const scopeDueCount = db.words
-    .filter(x => selectedGroup === "all" || x.group === selectedGroup)
+const scopeDueCount = db.words
+  .filter(x => isAllGroups() || selectedGroups.includes(x.group))
     .filter(x => selectedPart === "all" || x.part === selectedPart)
     .filter(isWordDue).length;
   const srsSumEl = document.getElementById("srsSummaryText");
@@ -639,7 +660,7 @@ function renderStreakAndStats() {
       <div class="kpi-card">
         <div class="kpi-label">Tổng từ đang lọc</div>
         <div class="kpi-val" style="color:var(--blue)">${totalScope}</div>
-        <div class="kpi-sub">${selectedGroup === "all" ? "Tất cả HSK" : esc(db.groups.find(g => g.id === selectedGroup)?.name || "")}</div>
+        <div class="kpi-sub">${esc(selectedGroupLabel())}</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Đã thuộc (✓)</div>
@@ -683,7 +704,7 @@ function renderStreakAndStats() {
 
   const box = document.getElementById("breakdownStats");
   if (box) {
-    const groupsToShow = selectedGroup === "all" ? db.groups : db.groups.filter(g => g.id === selectedGroup);
+    const groupsToShow = isAllGroups() ? db.groups : db.groups.filter(g => selectedGroups.includes(g.id));
     const tiles = [];
     groupsToShow.forEach(g => {
       const partsToShow = selectedPart === "all" ? g.parts : g.parts.filter(p => p === selectedPart);
@@ -1257,7 +1278,7 @@ function createGroup() {
   save();
   document.getElementById("newGroupName").value = "";
   document.getElementById("newParts").value = "";
-  selectedGroup = id;
+  selectedGroups = [id];
   selectedPart = "all";
   refreshAll();
   alert("Đã tạo " + name + ". Bạn có thể thêm từ ở biểu mẫu bên dưới.");
@@ -1367,7 +1388,7 @@ function deleteWord(id) {
 function renderManage() {
   let sel = document.getElementById("entryGroup");
   sel.innerHTML = db.groups.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join("");
-  if (selectedGroup !== "all" && db.groups.some(g => g.id === selectedGroup)) sel.value = selectedGroup;
+  if (!isAllGroups() && selectedGroups.length && db.groups.some(g => g.id === selectedGroups[0])) sel.value = selectedGroups[0];
 
   const q = (document.getElementById("manageSearch")?.value || "").trim().toLowerCase();
   let words = groupWords();
@@ -1432,7 +1453,7 @@ function importData(e) {
       if (!Array.isArray(x.groups) || !Array.isArray(x.words)) throw Error();
       db = x;
       save();
-      selectedGroup = "all";
+      selectedGroups = ["all"];;
       selectedPart = "all";
       refreshAll();
       alert("Đã nhập dữ liệu.");

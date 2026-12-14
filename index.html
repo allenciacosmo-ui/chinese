@@ -236,776 +236,270 @@ body[data-theme="dark"] .pill{background:#233329;color:#b2c7b9}
 <footer class="notice" style="text-align:center;margin-top:24px">Chinese HSK Studio · Bản chạy độc lập, không cần internet.</footer>
 </div>
 <script>
-const initial=[
-["Convention (n)","Công ước quốc tế","Treaty; International Agreement","Domestic Statute","The CISG is an international convention.","An international agreement between states."],
-["Contracting State (np)","Quốc gia thành viên/ký kết","Member State; Signatory State","Non-Contracting State","Vietnam is a Contracting State.","A state that has formally joined the Convention."],
-["Private International Law (np)","Tư pháp quốc tế","Conflict of Laws","Public International Law","The court applied private international law.","The body of law dealing with cross-border private disputes."],
-["Applicable Law / Governing Law (np)","Luật áp dụng/điều chỉnh","Proper Law; Law of the Contract","","Vietnamese law is the applicable law.","The law selected to govern a legal relationship."],
-["Sphere of Application (np)","Phạm vi áp dụng/điều chỉnh","Scope of Application; Purview","","Article 1 defines the sphere of application.","The range of situations in which a law or convention applies."],
-["Party Autonomy (np)","Quyền tự do thỏa thuận của các bên","Freedom of Contract","","Party autonomy allows parties to exclude the CISG.","The parties' freedom to determine the terms and governing rules of their contract."],
-["Derogate from (v)","Không áp dụng/thay đổi quy định","Deviate from; Depart from","Comply with; Adhere to","Parties may derogate from the Convention.","To depart from or modify the application of a rule."],
-["Gap-filler (n)","Quy định bổ khuyết","Default Provision; Default Rule","","The CISG acts as a gap-filler.","A rule that fills a gap when the parties have not agreed otherwise."],
-["Place of Business (np)","Trụ sở thương mại/địa điểm kinh doanh","Principal Place of Business; Business Seat","","The place of business is relevant.","The place where a party conducts its business."],
-["Mixed Contract (np)","Hợp đồng hỗn hợp (hàng hóa và dịch vụ)","Hybrid Contract","","The transaction was a mixed contract.","A contract involving both goods and services."],
-["Preponderant Part (np)","Phần chủ yếu/chiếm tỷ trọng lớn","Dominant Part; Major Portion","Minor Part; Incidental Part","Services form the preponderant part.","The greater or predominant part of something."],
-["Offer (n)","Chào hàng/đề nghị giao kết hợp đồng","Proposal; Binding Proposal","Rejection; Revocation","The proposal is a valid offer.","A sufficiently definite proposal showing an intention to be bound if accepted."],
-["Acceptance (n)","Chấp nhận chào hàng","Assent; Agreement","Rejection; Counter-offer","Acceptance takes effect upon receipt.","A statement or conduct indicating assent to an offer."],
-["Indication of Interest (np)","Bày tỏ sự quan tâm (chưa ràng buộc)","Letter of Intent; Expression of Interest","Binding Offer","This is merely an indication of interest.","A preliminary expression of interest that is not necessarily binding."],
-["Intention to be Bound (np)","Ý định chịu sự ràng buộc pháp lý","Legal Intent; Animus Contrahendi","","The offer shows an intention to be bound.","The intention to become legally committed by an agreement."],
-["Offeror / Offeree (n)","Bên chào hàng / Bên được chào hàng","Proposer / Recipient","","The offeror sent the proposal to the offeree.","The offeror makes an offer; the offeree receives it."],
-["Revocable / Irrevocable (adj)","Có thể thu hồi / Không thể thu hồi","Cancellable / Firm","Irrevocable / Revocable","The offer is irrevocable.","Capable of being withdrawn / not capable of being withdrawn."],
-["Acceptance by Performance (np)","Chấp nhận bằng hành vi thực hiện","Implied Acceptance through Conduct","","Shipping the goods constitutes acceptance.","Acceptance demonstrated by performing an act."],
-["Counter-offer (n)","Hoàn chào hàng/đề nghị mới","Modified Acceptance; Rejection","","The reply constitutes a counter-offer.","A response that rejects the original offer and proposes different terms."],
-["Material Alteration (np)","Thay đổi trọng yếu/yếu tố căn bản","Substantial Alteration","Minor Alteration; Non-material Change","Changing the price is a material alteration.","A change to an essential term, such as price, quantity or delivery."],
-["To Lapse (v)","Hết hiệu lực/mất hiệu lực","Expire; Terminate; Become Void","Remain in Force; Continue Valid","The offer lapsed.","To expire or cease to be legally effective."],
-["Conforming Goods (np)","Hàng hóa phù hợp với hợp đồng","Compliant Goods","Non-conforming Goods; Defective Goods","The seller delivered conforming goods.","Goods that meet the contract's requirements as to quantity, quality, description and packaging."],
-["Fundamental Breach (np)","Vi phạm cơ bản hợp đồng","Material Breach; Substantial Breach","Minor Breach; Non-material Breach","A fundamental breach allows avoidance.","A breach that substantially deprives the other party of what it was entitled to expect."],
-["Substantial Deprivation (np)","Sự tước bỏ đáng kể lợi ích kỳ vọng","Severe Loss of Contractual Benefit","","The buyer suffered substantial deprivation.","A significant loss of the contractual benefit expected by a party."],
-["Aggrieved Party (np)","Bên bị vi phạm/bị thiệt hại","Injured Party; Innocent Party; Non-breaching Party","Breaching Party; Defaulting Party","The aggrieved party claimed damages.","The party that suffers loss from the other party's breach."],
-["Avoid the Contract (vp)","Tuyên bố hủy bỏ hợp đồng","Terminate; Rescind the Contract","Affirm/Perform the Contract","The buyer avoided the contract.","To declare the contract avoided under the CISG."],
-["Specific Performance (np)","Buộc thực hiện đúng hợp đồng","Compulsory Performance; Right to Demand Performance","","The buyer requested specific performance.","A remedy requiring a party to perform its contractual obligation."],
-["Remedies (n)","Biện pháp khắc phục/chế tài vi phạm","Legal Relief; Redress; Sanctions","","The CISG provides remedies for breach.","Legal measures available to address a breach."],
-["Right to Cure (np)","Quyền khắc phục vi phạm","Cure Defective Performance","","The seller exercised its right to cure.","The right to remedy defective performance in appropriate circumstances."],
-["Mise en demeure (np)","Thông báo nhắc nhở/yêu cầu thực hiện chính thức","Formal Demand; Nachfrist Notice","","The creditor issued a formal demand.","A formal notice or demand calling for performance."],
-["Compensatory Damages (np)", "Bồi thường thiệt hại thực tế / Bồi thường bù đắp", "Actual damages; Full reparation", "Punitive damages", "Compensatory damages aim to restore the injured party to their pre-breach state.", "Damages intended to compensate for actual loss rather than punish the breaching party."],
-["Consequential Damages (np)", "Bồi thường thiệt hại gián tiếp", "Indirect damages", "Direct damages", "Consequential damages are recoverable only if they were reasonably foreseeable.", "Indirect loss arising from special consequences of a breach; foreseeability may limit recovery."],
-["Expectation Damages (np)", "Bồi thường theo lợi ích kỳ vọng", "Benefit-of-the-bargain damages", "", "Expectation damages place the non-breaching party in the position as if performed.", "Damages intended to put the injured party in the financial position it would have occupied after full performance."],
-["Reliance Damages (np)", "Bồi thường chi phí tin tưởng", "Out-of-pocket expenses", "", "Reliance damages cover expenses incurred in reliance on the breaching party's promises.", "Compensation for expenses incurred because a party relied on the contract or promise."],
-["Strict Liability (np)", "Trách nhiệm nghiêm ngặt (Không phụ thuộc vào lỗi)", "Liability without fault", "Fault-based liability", "Common law prescribes strict liability for breach of contract.", "Liability imposed without requiring proof of fault; distinguish this general concept from the CISG's specific breach framework."],
-["Foreseeability (n)", "Khả năng dự đoán trước / Tính dự kiến được", "Predictability; Anticipation", "", "Damages are limited by the foreseeability rule under Article 74 CISG.", "The requirement that loss was foreseen or ought to have been foreseen when the contract was concluded."],
-["Duty to Mitigate (np)", "Nghĩa vụ hạn chế / Giảm thiểu tổn thất", "Mitigation of damages", "", "The injured party has a legal duty to mitigate damages after a breach.", "Under Article 77 CISG, the aggrieved party must take reasonable steps to reduce loss."],
-["Exemption of Liability (np)", "Miễn trách nhiệm pháp lý", "Release from liability; Excuse for non-performance", "", "Article 79 provides an exemption of liability for non-performance due to impediments.", "Relief from liability for damages when the legal requirements for exemption are satisfied."],
-["Impediment (n)", "Trở ngại khách quan / Sự kiện cản trở", "Obstacle; Barrier; Force majeure event", "", "The non-performance was caused by an impediment beyond the seller's control.", "Under Article 79 CISG, an impediment must be beyond control, unforeseeable at contract conclusion and unavoidable or insurmountable."],
-["Hardship (n)", "Hoàn cảnh khó khăn thực hiện hợp đồng", "Onerous performance; Severe economic disruption", "", "Hardship refers to circumstances making performance excessively onerous.", "Circumstances that make performance excessively burdensome or costly, though not necessarily impossible."],
-["Onerous (adj)", "Nặng nề / Bất lợi / Quá gánh nặng", "Burdensome; Excessively difficult", "Easy; Advantageous", "The sudden trade embargo rendered contractual obligations excessively onerous.", "Describes an obligation that has become excessively burdensome."],
-["Sphere of Risk (np)", "Phạm vi rủi ro chịu trách nhiệm", "Scope of responsibility", "", "Suppliers of raw materials generally fall within the seller's sphere of risk.", "The range of risks for which a party is responsible, including matters within its control."],
-["Burden of Proof (np)", "Nghĩa vụ chứng minh", "Onus of proof", "", "The seller bears a heavy burden of proof when claiming an exemption.", "The obligation of a party to establish facts supporting its legal claim or defence."],
-["Merger Clause / Integration Clause (np)", "Điều khoản sáp nhập / Thỏa thuận toàn bộ", "Entire agreement clause", "", "A merger clause prevents external evidence from modifying the written deal.", "A clause intended to establish the written agreement as the complete agreement; its effect depends on applicable law."],
-["Retention of Title Clause (np)", "Điều khoản bảo lưu quyền sở hữu", "Reservation of title; Romalpa clause", "", "Under a retention of title clause, the seller retains ownership until paid.", "A clause under which the seller reserves title until specified payment conditions are met."],
-["Force Majeure Clause (np)", "Điều khoản bất khả kháng", "Act of God clause", "", "Careful drafting of a force majeure clause helps avoid future disputes.", "A contractual clause defining events and consequences that may excuse or suspend performance."],
-["Carrier (n)", "Người vận chuyển / Hãng vận tải", "Transporter; Shipping line", "", "The seller delivers the goods by handing them over to the carrier.", "A person or company that undertakes the transport of goods."],
-["Risk Transfer / Transfer of Risk (np)", "Sự chuyển giao rủi ro", "Passing of risk", "", "Risk transfer occurs at the point of delivery, not at destination.", "The point at which risk of loss or damage passes from seller to buyer, as determined by the contract or applicable rules."],
-["Documentary Credit / Letter of Credit (LC) (np)", "Thư tín dụng chứng từ", "Commercial Credit; L/C", "", "An LC is a commitment by an issuing bank to pay the exporter.", "A bank undertaking to honour a complying presentation under the credit terms."],
-["Strict Compliance (np)", "Nguyên tắc tuân thủ nghiêm ngặt", "Exact conformity; Rigid compliance", "", "Under strict compliance, documents must match the credit terms precisely.", "The principle that documents presented under a credit must comply with its stipulated terms and applicable banking rules."],
-["Discrepancy (n)", "Bất đồng / Sự không phù hợp của chứng từ L/C", "Non-compliance; Inconsistency", "Conformity; Compliance", "Minor typographical errors should not automatically be treated as discrepancies.", "A difference between presented documents and the requirements of a documentary credit."],
-["Autonomy of Credit (np)", "Tính độc lập của thư tín dụng L/C", "Independence principle", "", "The autonomy of credit means banks deal only with documents, not goods.", "The documentary credit is independent of the underlying sale contract; banks deal with documents."],
-["Pacta Sunt Servanda (phrase)", "Thỏa thuận phải được tôn trọng thực hiện", "Agreements must be kept", "", "Pacta sunt servanda is a fundamental legal maxim in international contract law.", "The principle that valid agreements are binding and must be performed."],
-["Null and Void (adj phrase)", "Vô hiệu hoàn toàn", "Void; Invalid; Invalid ab initio", "Valid; Legally binding", "The court declared the arbitration agreement null and void.", "A phrase describing an agreement or instrument as having no legal effect."],
-["Pursuant to (prep)", "Căn cứ theo / Theo quy định của", "In accordance with; Under", "", "Pursuant to Article 79, the seller is exempted from liability.", "A formal legal expression used to refer to a provision, law or contractual term."]
-];
-const group3Words = [
-  // PART 1: Overview of Dispute Settlement Methods
-  ["Litigation (n)", "Tố tụng tòa án / Giải quyết tranh chấp tại Tòa án", "Court proceedings; Judicial process", "Out-of-court settlement; ADR", "Litigation is often considered more time-consuming and public than arbitration.", "A formal method of resolving disputes before a national court."],
-  ["Arbitration (n)", "Giải quyết tranh chấp bằng Trọng tài", "Arbitral proceedings", "Litigation", "Arbitration has become the primary method for resolving cross-border commercial disputes.", "A private method of dispute resolution based on the parties' agreement."],
-  ["Mediation (n)", "Hòa giải thương mại (Ngoài tòa án)", "Conciliation; Facilitated negotiation", "Adjudication; Binding arbitration", "Mediation allows disputing parties to retain full control over the outcome.", "A flexible, confidential, interest-based negotiation process assisted by a neutral third party."],
-  ["Mediator / Facilitator (n)", "Hòa giải viên / Bên trung gian hòa giải", "Conciliator; Neutral third party", "Arbitrator; Judge", "The mediator acts as a facilitator and has no authority to impose a decision.", "A neutral person who assists negotiations but has no authority to make a binding decision."],
-  ["Impose a Decision / Settlement (vp)", "Áp đặt quyết định / Áp đặt phương án giải quyết", "Dictate a solution; Render a binding order", "Facilitate a compromise", "Unlike an arbitrator, a mediator must not impose a settlement on the parties.", "To force or dictate a decision or solution upon the parties."],
-  ["Settlement Agreement (np)", "Thỏa thuận hòa giải thành / Hợp đồng hòa giải", "Mediated settlement agreement", "Litigated judgment", "The resulting settlement agreement is contractually binding on both parties.", "A written record of a successful mediation, generally binding as an agreement between the parties."],
+// Khi có từ vựng, bạn (hoặc mình) chỉ cần điền vào mảng initial theo mẫu:
+// ["hsk1", "Bài 1", "学习", "xuéxí", "Học tập", "âm Hán Việt: học tập", "", "我每天学习中文。", "Động từ chỉ việc học kiến thức hoặc kỹ năng."]
+const initial = [];
 
-  // PART 2: Arbitration Agreement & Jurisdiction
-  ["Arbitration Agreement (np)", "Thỏa thuận trọng tài", "Arbitration clause; Submission agreement", "", "If a valid arbitration agreement exists, the court must refuse to hear the case.", "An agreement between parties to submit disputes to arbitration."],
-  ["Arbitral Seat / Place of Arbitration (np)", "Địa điểm trọng tài / Trụ sở pháp lý của trọng tài", "Legal seat of arbitration", "Venue of hearing", "The choice of the arbitral seat determines the procedural law governing the proceedings.", "The legal place of arbitration, which determines the procedural law and nationality of the award."],
-  ["Competence-Competence (np)", "Nguyên tắc Trọng tài tự quyết định thẩm quyền", "Jurisdiction on jurisdiction", "", "Under the principle of competence-competence, the tribunal can decide its own jurisdiction.", "The principle allowing an arbitral tribunal to rule on its own jurisdiction."],
-  ["Separability (n)", "Tính độc lập của thỏa thuận trọng tài", "Doctrine of severability; Autonomy of arbitration clause", "", "Separability ensures that the arbitration clause survives even if the main contract is void.", "The principle that an arbitration agreement is legally independent from the main contract."],
-  ["Stay of Proceedings / Stay Court Action (np/vp)", "Tạm dừng thủ tục tố tụng tại Tòa án", "Suspend litigation; Stay court proceedings", "", "The court stayed the proceedings and referred the parties to arbitration pursuant to their agreement.", "The suspension of court proceedings when a valid arbitration agreement applies."],
-
-  // PART 3: Arbitral Proceedings & Tribunal
-  ["Arbitral Tribunal (np)", "Hội đồng trọng tài", "Arbitration panel; Arbitral body", "", "The arbitral tribunal consisted of three independent arbitrators.", "A decision-making body consisting of one or more arbitrators."],
-  ["Arbitrator (n)", "Trọng tài viên", "Adjudicator; Neutral panellist", "", "Each party has the right to appoint one arbitrator to the tribunal.", "An independent person appointed to resolve a dispute through arbitration."],
-  ["Impartiality and Independence (np)", "Tính vô tư và độc lập", "Neutrality; Unbiasedness", "Conflict of interest; Bias", "Arbitrators must maintain strict impartiality and independence throughout the proceedings.", "The requirement that arbitrators remain neutral and free from improper influence."],
-  ["Disclosure Obligation (np)", "Nghĩa vụ công khai / Báo cáo sự cố xung đột lợi ích", "Duty to disclose; Duty of revelation", "", "The prospective arbitrator has a disclosure obligation regarding any past business relations.", "The duty to disclose facts or circumstances that may raise doubts about an arbitrator's independence or impartiality."],
-  ["Procedural Irregularities (np)", "Vi phạm / Lỗi thủ tục tố tụng", "Procedural defects; Due process violations", "", "Serious procedural irregularities can be valid grounds for setting aside an award.", "Errors or violations in the arbitration procedure, such as improper notice or denial of a party's right to be heard."],
-  ["In Confidence / Confidentiality (adv/n)", "Bảo mật / Sự bảo mật thông tin", "Private; Non-public", "Public hearing", "Mediation and arbitration proceedings are strictly conducted in confidence.", "The protection of confidential business information and dispute-related information from public disclosure."],
-
-  // PART 4: Arbitral Award & Enforcement
-  ["Arbitral Award (np)", "Phán quyết trọng tài", "Arbitration decision; Final award", "Court judgment", "The arbitral award is final and binding upon both parties.", "A decision resolving all or part of a dispute issued by an arbitral tribunal."],
-  ["Render an Award (vp)", "Tuyên / Ra phán quyết trọng tài", "Issue an award; Make an award", "", "The tribunal rendered a final award in favor of the claimant.", "To formally issue a decision by an arbitral tribunal."],
-  ["Finality / Not Subject to Appeal (n/adj)", "Tính chung thẩm / Không bị kháng cáo", "Binding effect; Non-appealable", "Subject to appeal", "Arbitral awards enjoy finality and are generally not subject to appeal on merits.", "The quality of an award being final and generally not appealable on its merits."],
-  ["Enforce an Award (vp)", "Cưỡng chế thi hành / Cho thi hành phán quyết", "Execute an award; Enforce compliance", "", "The winning party sought to enforce the foreign arbitral award in Vietnam.", "To obtain legal enforcement of an arbitral award through competent authorities."],
-  ["Set Aside an Award / Annulment (vp/n)", "Hủy bỏ phán quyết trọng tài", "Vacate an award; Nullify an award", "Confirm an award; Enforce an award", "A competent court at the arbitral seat may set aside the award for procedural flaws.", "The annulment of an arbitral award by a competent court at the arbitral seat."],
-  ["Recognition and Enforcement (np)", "Công nhận và cho thi hành (Phán quyết nước ngoài)", "Exequatur process", "", "Chapter XXXV of the Civil Procedure Code governs the recognition and enforcement of foreign awards in Vietnam.", "The process by which a national court recognizes a foreign award and permits its enforcement."],
-  ["Grounds for Refusal (np)", "Căn cứ từ chối (Công nhận/Thi hành)", "Reasons for rejection; Non-recognition grounds", "", "Article 459 of the CPC lists the explicit grounds for refusal of recognition.", "Specific legal reasons allowing a court to refuse recognition or enforcement of an arbitral award."],
-
-  // PART 5: Legal Maxims & Supplementary Rules
-  ["Public Policy (np)", "Trật tự công cộng / Chính sách công", "Ordre public", "", "A foreign arbitral award will be refused enforcement if it violates basic principles of Vietnamese public policy.", "A fundamental legal principle that may justify refusing enforcement of an award that violates the enforcing state's basic legal values."],
-  ["Lex Arbitri (np)", "Luật tố tụng trọng tài", "Law of the arbitral seat; Curial law", "", "The tribunal applied the lex arbitri of Singapore to resolve procedural challenges.", "The procedural law governing arbitration at the arbitral seat."],
-  ["Lex Mercatoria (np)", "Luật thương gia quốc tế / Tập quán thương mại quốc tế", "International Law Merchant; Transnational commercial law", "", "The arbitrators decided the dispute by reference to general principles of lex mercatoria.", "A body of international commercial principles, customs and practices recognized by merchants."],
-  ["Ex Aequo et Bono / Amiable Compositeur (phrase/np)", "Xử theo lẽ công bằng / Trọng tài hòa giải công bằng", "Equity decision; Decision in fairness", "", "The tribunal may act as an amiable compositeur only if explicitly authorized by the parties.", "The authority to decide a dispute according to fairness and equity when expressly authorized by the parties."],
-  ["Primary Jurisdiction (np)", "Tòa án có thẩm quyền nguyên phát", "Court of origin; Court of the seat", "", "The court of primary jurisdiction is the court where the arbitral award was made.", "The jurisdiction of the courts at the arbitral seat to consider applications to set aside an award."]
-];
-const seedGroups=[
-  {id:"g1",name:"Nhóm 1",parts:["Part 1","Part 2","Part 3"]},
-  {id:"g2",name:"Nhóm 2",parts:["Part 4","Part 5","Part 6"]},
-  {id:"g3",name:"Nhóm 3",parts:["Part 1","Part 2","Part 3","Part 4","Part 5"]}
-];
-let db=JSON.parse(localStorage.getItem("legalEnglishStudio")||"null");
-if(!db){db={groups:seedGroups,words:initial.map((x,i)=>({id:"w"+i,group:i<30?"g1":"g2",part:i<11?"Part 1":i<21?"Part 2":i<30?"Part 3":i<39?"Part 4":i<45?"Part 5":"Part 6",term:x[0],meaning:x[1],syn:x[2],ant:x[3],example:x[4],definition:x[5],rating:null}))};save();}
-function save(){localStorage.setItem("legalEnglishStudio",JSON.stringify(db));}
-
-function applyTheme(theme){document.body.dataset.theme=theme;localStorage.setItem("legalEnglishTheme",theme);const b=document.getElementById("themeToggle");if(b)b.textContent=theme==="dark"?"☀ Sáng":"☾ Tối";}
-function toggleTheme(){applyTheme(document.body.dataset.theme==="dark"?"light":"dark");}
-
-
-const group1Part1Extra = [
-  ["Legal Framework (np)", "Khung pháp lý", "Regulatory framework; Legal system", "", "The CISG establishes a uniform legal framework for international sale of goods.", "An overarching system of rules and laws providing the legal structure for a specific area of transactions."],
-  ["Choice of Law Clause (np)", "Điều khoản chọn luật áp dụng", "Governing law clause; Proper law clause", "", "The parties included a choice of law clause designating English law.", "A contractual clause expressing the parties' agreement to designate the legal system governing their contract."],
-  ["Purview (n)", "Thẩm quyền điều chỉnh / Phạm vi áp dụng", "Scope; Extent; Jurisdiction", "", "Matters regarding contract validity fall outside the purview of the CISG.", "The scope or range of application of a convention or statute; under Article 4, validity and property fall outside the CISG's purview."],
-  ["Validity (n)", "Hiệu lực pháp lý của hợp đồng", "Legal effectiveness; Enforceability", "Invalidity; Nullity", "Domestic law governs questions regarding the validity of the contract.", "The state of being legally binding and enforceable; excluded from the CISG and left to domestic law."],
-  ["External Evidence (np)", "Chứng cứ bên ngoài hợp đồng", "Extrinsic evidence; Parol evidence", "", "Article 8 CISG permits external evidence to interpret the intent of the parties.", "Documents, negotiations, correspondence, or witness statements outside the formal written contract; permitted under Article 8 CISG."],
-  ["Trade Usages (np)", "Tập quán thương mại", "Commercial customs; Course of dealing", "", "Under Article 9, parties are bound by any trade usages to which they have agreed.", "Commercial practices and customs widely and regularly observed in a particular international trade sector (Article 9 CISG)."],
-  ["Lodge a Declaration (vp)", "Đưa ra tuyên bố / Bảo lưu", "Make a reservation; Submit a declaration", "", "Vietnam lodged a declaration under Article 96 regarding written contract form.", "A formal procedure by which a Contracting State declares that it will not apply or will modify certain provisions of a Convention."],
-  ["Consumer Sales / Personal, Family or Household Use (np)", "Mua bán hàng hóa tiêu dùng / Phục vụ mục đích cá nhân, gia đình hoặc sinh hoạt", "Private consumption", "Commercial sales", "Under Article 2(a), the CISG excludes consumer sales for personal, family or household use.", "Transactions excluded from the CISG under Article 2(a), as the Convention applies to B2B rather than B2C sales."],
-  ["Effect on the Property in the Goods Sold (np)", "Hiệu lực đối với quyền sở hữu hàng hóa được bán", "Passing of property; Passing of ownership", "", "Matters regarding the effect of the contract on the property in the goods fall outside the CISG.", "The transfer of ownership in sold goods, which is excluded under Article 4(b) CISG and governed by domestic law."],
-  ["Good Faith (np)", "Nguyên tắc thiện chí", "Bona fides; Honesty in fact", "Bad faith; Mala fides", "Article 7(1) mandates the observance of good faith in international trade.", "A general interpretive principle under Article 7(1) CISG promoting cooperation and honest conduct in cross-border trade."],
-  ["Sanctity of Contract (np)", "Nguyên tắc tôn trọng hiệu lực ràng buộc của hợp đồng", "Binding nature of contract; Pacta sunt servanda", "", "The principle of sanctity of contract discourages the easily declared avoidance of agreements.", "The legal principle limiting contract termination and preserving transactions unless a fundamental breach occurs."],
-  ["Uniform Law / Uniform Regime (np)", "Hệ thống luật thống nhất / Quy chế pháp lý thống nhất", "Harmonized law; Standardized rules", "Divergent national laws", "The CISG establishes a uniform regime to increase legal certainty.", "A single, standardized legal regime replacing conflicting national laws to enhance legal certainty."],
-  ["Opt-out Clause / Exclude the CISG (np/vp)", "Điều khoản loại trừ áp dụng CISG", "Derogation clause; Contracting out", "", "Parties may include an opt-out clause to exclude the application of the CISG.", "A clause exercising party autonomy under Article 6 CISG to exclude the Convention in whole or in part."],
-  ["Default Provisions / Default Rules (np)", "Các quy định mặc định / Luật bổ khuyết", "Gap-fillers; Default regime", "", "The CISG serves as default provisions that apply automatically unless excluded.", "Legal rules that apply automatically to govern a contract when the parties have not agreed otherwise."],
-  ["Transaction Costs (np)", "Chi phí giao dịch", "Commercial expenses; Legal overheads", "", "A uniform sales law contributes significantly to decreasing transaction costs.", "Costs incurred in negotiating contracts and researching foreign laws, which a uniform sales law helps reduce."]
+const seedGroups = [
+  { id: "hsk1", name: "HSK 1", parts: ["Bài 1"] },
+  { id: "hsk2", name: "HSK 2", parts: ["Bài 1"] },
+  { id: "hsk3", name: "HSK 3", parts: ["Bài 1"] },
+  { id: "hsk4", name: "HSK 4", parts: ["Bài 1"] },
+  { id: "hsk5", name: "HSK 5", parts: ["Bài 1"] }
 ];
 
-const group1Part2Extra = [
-  ["Subject to (approval) (adj phrase/prep)", "Tùy thuộc vào / Cần có sự chấp thuận", "Conditional upon; Contingent on", "", "The agreement is subject to approval by the Board of Directors.", "A common conditional contract phrase meaning the contract or offer takes effect only when the stated condition (such as approval) is satisfied."],
-  ["Subsequent Conduct (np)", "Hành vi tiếp theo (sau khi giao kết)", "Subsequent behavior; Course of performance", "", "Under Article 8(3) CISG, the court considers the subsequent conduct of the parties to interpret their intent.", "A key factor under Article 8(3) CISG used to interpret the parties' true intent when written contract terms are unclear."],
-  ["Withdrawal (of Offer) (n/vp)", "Rút lại chào hàng", "Retraction of offer", "", "An offer, even if it is irrevocable, may be withdrawn if the withdrawal reaches the offeree before or at the same time as the offer.", "Under Article 15 CISG, taking back an offer (even an irrevocable one) before or at the same time it reaches the offeree, distinct from revocation."],
-  ["Dispatch / Dispatch Rule (n/vp)", "Gửi đi / Quy tắc gửi đi", "Send out; Transmission", "", "Under Article 16(1) CISG, an offer cannot be revoked once the offeree has dispatched an acceptance.", "Under Article 16(1) CISG, the moment an acceptance is sent out, which immediately prevents the offeror from revoking the offer."],
-  ["Receipt Rule (np)", "Nguyên tắc đến tay (Chấp nhận chào hàng)", "Arrival principle", "Mailbox rule", "Under Article 18(2) CISG, acceptance takes effect at the moment the indication of assent reaches the offeror, following the receipt rule.", "A core CISG principle (Articles 18 & 24) under which acceptance becomes effective only when it reaches the offeror, contrary to the Common Law mailbox rule."],
-  ["Mailbox Rule (np)", "Quy tắc hòm thư (Thông luật)", "Postal acceptance rule", "Receipt rule", "Unlike the CISG's receipt rule, Common Law applies the mailbox rule, making acceptance effective upon dispatch.", "A Common Law rule under which a contract is formed at the moment an acceptance is dispatched (posted), contrasting with the CISG receipt rule."],
-  ["Late Acceptance (np)", "Chấp nhận chào hàng muộn / Quá hạn", "Delayed acceptance; Out-of-time acceptance", "", "Article 21 CISG sets out the conditions under which a late acceptance may still be valid.", "Under Article 21 CISG, an acceptance sent or received after the deadline, which is ineffective unless promptly validated by the offeror or delayed in transmission."],
-  ["Undue Delay (np)", "Sự chậm trễ bất hợp lý / Chậm trễ không đáng có", "Unreasonable delay; Inordinate delay", "Promptly; Without delay", "The offeror must object to non-material alterations without undue delay.", "A legal time standard in Articles 19(2) and 21 CISG requiring prompt notice within a reasonable time without unjustified delay."],
-  ["Sufficiently Definite (adj phrase)", "Đủ rõ ràng / Đủ xác định", "Sufficiently precise; Clear and specific", "", "A proposal is sufficiently definite if it indicates the goods and expressly or implicitly fixes the quantity and price.", "Under Article 14(1) CISG, the mandatory requirement for a proposal to be an offer by indicating the goods and fixing quantity and price."],
-  ["Freedom of Form / Unwritten Contract (np)", "Nguyên tắc tự do về hình thức / Hợp đồng không lập thành văn bản", "Informal contract; Absence of form requirement", "", "Article 11 CISG establishes freedom of form, allowing sales contracts to be proved by any means, including witnesses.", "Under Article 11 CISG, the principle that a sales contract need not be in writing unless a Contracting State has made an Article 96 reservation."]
-];
-
-const group1Part3Extra = [
-  ["Delivery of Substitute Goods (np)", "Giao hàng hóa thay thế", "Replacement of goods; Supply of substitute goods", "", "The buyer may require delivery of substitute goods only if the lack of conformity constitutes a fundamental breach.", "Under Article 46(2) CISG, the buyer's right to demand replacement goods, available only when the non-conformity amounts to a fundamental breach."],
-  ["Request for Repair (np)", "Yêu cầu sửa chữa hàng hóa", "Demand for cure; Remedy of defect", "", "A request for repair must be made either in conjunction with the notice of non-conformity or within a reasonable time thereafter.", "Under Article 46(3) CISG, the buyer's right to require the seller to remedy defective goods by repair unless unreasonable under all the circumstances."],
-  ["Notice of Lack of Conformity (np)", "Thông báo về sự không phù hợp của hàng hóa", "Notice of non-conformity; Defect notification", "", "The buyer must give notice to the seller specifying the nature of the lack of conformity within a reasonable time after discovery.", "Under Article 39 CISG, the mandatory notice specifying the nature of a defect within a reasonable time (and at most two years) to preserve remedy rights."],
-  ["Additional Period of Time for Performance (Nachfrist) (np)", "Thời hạn bổ sung để thực hiện nghĩa vụ", "Extension of time; Nachfrist period", "", "The buyer may fix an additional period of time of reasonable length for performance by the seller of his obligations.", "Under Articles 47 and 63 CISG, a reasonable extra period fixed for performance, after which non-performance may justify contract avoidance."],
-  ["Passing of Risk (np)", "Sự chuyển giao rủi ro đối với hàng hóa", "Transfer of risk", "", "Additional rules under the CISG regulate the passing of risk from the seller to the buyer.", "Under Articles 66 to 70 CISG, the point when risk of loss or damage transfers to the buyer, who remains liable to pay unless loss is due to the seller."],
-  ["Suspension of Performance (np/vp)", "Đình chỉ thực hiện nghĩa vụ hợp đồng", "Withholding performance; Temporary cessation", "", "A party may suspend performance upon an anticipatory breach of contract by the counterparty.", "Under Article 71 CISG, a temporary measure allowing a party to suspend delivery or payment when it becomes apparent the counterparty will not perform a substantial part of its obligations."],
-  ["Reduction of Price (np)", "Giảm giá hàng hóa / Giảm giá hợp đồng", "Price reduction; Allowance", "", "If the goods do not conform with the contract, the buyer may reduce the price proportionally.", "Under Article 50 CISG, a remedy allowing the buyer to reduce the price proportionally to the actual value of non-conforming goods without avoiding the contract."],
-  ["Restitution (n)", "Hoàn trả tài sản / Khôi phục lại tình trạng ban đầu", "Return of benefits; Restoration", "", "Restitution is a remedy designed to return the injured party to their pre-contract position.", "Under Articles 81 to 84 CISG, the mutual obligation after contract avoidance to return whatever goods or payments (with interest) were received."],
-  ["Withhold Payment (vp)", "Giữ lại khoản thanh toán", "Retain payment; Suspend payment", "", "The buyer may withhold payment only to the extent justified by the non-conformity of the goods.", "A defensive right of the buyer when goods are defective, allowing retention of a proportionate portion of the price until the seller cures the breach."]
-];
-
-const group2Part4Extra = [
-  ["Punitive Damages (np)", "Tiền bồi thường trừng phạt", "Exemplary damages", "Compensatory damages", "Punitive damages are generally unavailable for breach of contract in most civil law countries and under the CISG.", "Damages meant to punish and deter wrongful conduct; unavailable under the CISG, which recognizes only compensatory damages."],
-  ["Full Reparation (np)", "Nguyên tắc bồi thường toàn bộ / Khôi phục nguyên trạng", "Full compensation; Making the claimant whole", "Partial compensation", "The principle of full reparation aims to wipe out all consequences of the breach and re-establish the pre-breach state.", "A core principle (from the Factory at Chorzow case) requiring compensation to place the injured party in the financial position it would have occupied if the contract had been properly performed."],
-  ["Direct Damages (np)", "Bồi thường thiệt hại trực tiếp", "Immediate damages; General damages", "Consequential damages; Indirect damages", "Direct damages cover immediate losses that naturally arise from the breach of contract.", "Losses that naturally and immediately flow from a breach (such as price difference in a substitute purchase), distinguished from consequential damages."],
-  ["Pecuniary Losses vs. Non-pecuniary (Moral) Damages (np)", "Tổn thất về tài sản / Tổn thất phi tài sản (Thiệt hại tinh thần)", "Financial losses vs. Non-material / Moral damages", "", "While domestic laws may accept non-pecuniary damages, the CISG generally limits compensation to pecuniary losses.", "Measurable financial losses versus emotional or reputational harm; under Article 74 CISG, recovery is generally limited to pecuniary losses."],
-  ["Causal Link / Causation (But-for test) (np)", "Mối quan hệ nhân quả (Phép thử “Nếu không có...”)", "Causation; Causal connection; Conditio sine qua non", "", "The claimant must establish a direct causal link between the breach and the suffered harm using the but-for test.", "A mandatory requirement in damages claims establishing that the loss would not have occurred but for the counterparty's breach."],
-  ["Contributory Negligence (np)", "Lỗi hỗn hợp / Lỗi đóng góp của bên bị thiệt hại", "Fault of the injured party; Comparative fault", "", "The buyer's damages were reduced due to contributory negligence in failing to store the goods properly.", "When the injured party's own fault or negligence contributes to or worsens the loss, resulting in a proportionate reduction of damages."],
-  ["Liquidated Damages Clause (np)", "Điều khoản ấn định trước tiền bồi thường thiệt hại", "Pre-agreed damages clause; Agreed sum for breach", "Penalty clause", "The contract contained a liquidated damages clause specifying fixed compensation for each day of delay.", "A clause fixing a pre-agreed sum payable upon breach; in Common Law it must be a genuine pre-estimate of loss rather than an unenforceable penalty."]
-];
-
-const group2Part5Extra = [
-  ["Judicial Appraisal & Divergent Interpretation (np)", "Sự đánh giá của Tòa án & Việc giải thích mâu thuẫn/khác biệt", "Judicial discretion & Conflicting interpretation", "", "Article 79 yields limited success due to broad judicial appraisal and divergent interpretation by national courts.", "A key reason Article 79 CISG rarely succeeds in practice, as national courts exercise broad discretion and interpret “impediment” differently."],
-  ["Failure of a Third Person / Independent Contractor (np)", "Sự vi phạm của bên thứ ba / Nhà thầu độc lập", "Third-party default; Subcontractor default", "", "Article 79(2) applies when a party engages an independent third person to perform the contract.", "Under Article 79(2) CISG, exemption for a subcontractor's failure requires that both the seller and the third party satisfy the Article 79(1) impediment conditions."],
-  ["Risk of Acquiring / Procuring Conforming Goods (np)", "Rủi ro thu mua / thu gom hàng hóa phù hợp", "Procurement risk; Acquisition risk", "", "The seller implicitly assumes the risk of procuring conforming goods even if not manufacturing them.", "As illustrated in the German Vine Wax case, a commercial seller generally bears the procurement risk when its supplier delivers defective goods."],
-  ["Market Fluctuations & Currency Devaluation (np)", "Biến động thị trường & Sự phá giá tiền tệ", "Market volatility & Currency depreciation", "", "Courts view normal market fluctuations as a commercial risk, though wild currency devaluation might qualify as an impediment.", "Ordinary price or market swings are treated as normal commercial risks, whereas extreme, unforeseen currency collapse may warrant consideration."],
-  ["Adaptation / Revision of Contract (np)", "Sự điều chỉnh / Sửa đổi hợp đồng (Do Hardship)", "Contract adjustment; Renegotiation of terms", "", "If hardship occurs, the arbitral tribunal may adapt or revise the contract terms to restore balance.", "A hardship remedy under UNIDROIT PICC or good faith allowing a court or tribunal to adjust price or terms to restore contractual equilibrium rather than terminating."],
-  ["Notice of Impediment (np)", "Thông báo về trở ngại / sự kiện cản trở", "Notice of force majeure; Exemption notice", "", "The breaching party must give notice of the impediment and its effect within a reasonable time.", "Under Article 79(4) CISG, the non-performing party must notify the other party within a reasonable time or remain liable for damages caused by non-receipt."],
-  ["Sphere of Control (np)", "Phạm vi kiểm soát", "Control domain; Scope of control", "", "An impediment excuses non-performance only if it was genuinely beyond the party's sphere of control.", "A core requirement of Article 79(1) CISG; internal issues such as machinery breakdown, internal strikes, or staff error fall within a party's sphere of control."],
-  ["Commercial Impracticality & Frustration of Purpose (np)", "Sự không thể thực hiện về mặt thương mại & Sự đổ vỡ mục đích hợp đồng", "Impracticability & Frustration doctrine", "", "Common law doctrines of frustration and impracticability differ from Article 79's rigid impediment standard.", "Common Law doctrines applying when a contract's purpose is completely frustrated or performance becomes extraordinarily costly, differing from Article 79 CISG."]
-];
-
-const group2Part6Extra = [
-  ["Point / Place of Delivery vs. Named Place of Destination (np)", "Điểm/Địa điểm giao hàng so với Địa điểm đích được chỉ định", "Handover point vs. Final destination", "", "Under CPT and CIP, risk transfers at the point of delivery to the carrier, not at the named place of destination.", "A key Incoterms 2020 distinction: under CPT and CIP, the seller pays carriage to the named destination, but risk passes earlier upon handover to the first carrier."],
-  ["Institute Cargo Clauses \"A\" (np)", "Điều khoản bảo hiểm hàng hóa Mẫu \"A\"", "All-risks cargo coverage; Broadest insurance cover", "", "Under CIP Incoterms 2020, the seller must obtain cargo insurance covering Institute Cargo Clauses \"A\".", "Under Incoterms 2020, CIP requires the seller to obtain maximum all-risks cover (Clauses \"A\") for 110% of contract value, unlike CIF which requires only minimum cover (Clauses \"C\")."],
-  ["Insurable Interest (np)", "Lợi ích có thể được bảo hiểm", "Insurable stake; Legal financial interest", "", "The insurance policy under CIP must be issued in favor of the party with an insurable interest.", "A valid legal and economic interest in goods exposed to risk; under CIP, the buyer holds the insurable interest once risk passes at delivery."],
-  ["Multimodal Transport / Combined Transport (np)", "Vận tải đa phương thức / Vận tải kết hợp", "Intermodal transport", "", "Both CPT and CIP rules apply to any mode of transport, including multimodal transport.", "Carriage involving multiple modes of transport; Incoterms 2020 rules like EXW, FCA, CPT, CIP, DAP, DPU, and DDP apply to any mode including multimodal transport."],
-  ["Contract of Carriage (np)", "Hợp đồng vận chuyển / Hợp đồng vận tải", "Carriage agreement; Shipping contract", "", "The seller contracts and pays for the contract of carriage to the named destination.", "The agreement concluded between the shipper/seller and the carrier specifying freight rates, routes, and transport obligations."],
-  ["Export and Import Formalities (np)", "Thủ tục thông quan xuất khẩu và nhập khẩu", "Customs clearance; Customs formalities", "", "The seller manages export formalities, while the buyer is responsible for import formalities.", "The allocation of customs clearance duties between seller and buyer across jurisdictions under Incoterms rules."],
-];
-
-const group3Part2Extra = [
-  ["Judicial Non-interference (np)", "Nguyên tắc Tòa án không can thiệp bất hợp lý vào trọng tài", "Court non-intervention; Support function of courts", "", "The Law on Commercial Arbitration strictly limits judicial interference in ongoing arbitrations.", "A core principle under Vietnam's Law on Commercial Arbitration 2010 and the UNCITRAL Model Law limiting courts to supportive roles without disrupting ongoing arbitral proceedings."],
-  ["Null and Void, Inoperative or Incapable of Being Performed (phrase)", "Vô hiệu, không thể thực hiện được hoặc bị mất hiệu lực (Thỏa thuận trọng tài)", "Invalid, unenforceable, or lapsed arbitration clause", "", "The court will hear the case only if the arbitration agreement is null and void, inoperative, or incapable of being performed.", "Under Article II(3) of the 1958 New York Convention and Article 6 of Vietnam's LCA, the three sole grounds allowing a court not to refer a dispute to arbitration."],
-  ["Mandatory Arbitration Clause (np)", "Điều khoản trọng tài bắt buộc", "Binding arbitration provision", "", "A mandatory arbitration clause divests national courts of their jurisdiction over the contractual dispute.", "A clause requiring parties to resolve disputes exclusively through arbitration, removing national court jurisdiction."],
-  ["Venue of Hearing vs. Arbitral Seat (np)", "Địa điểm họp/xét xử vật lý so với Trụ sở pháp lý của trọng tài", "Physical meeting place vs. Legal seat / Forum", "", "While the arbitral seat was Singapore, the tribunal held a physical venue of hearing in Hanoi.", "The crucial distinction between the legal seat (determining lex arbitri and award nationality) and the physical venue chosen for hearing convenience."],
-  ["Interim Measures / Provisional Relief (np)", "Các biện pháp khẩn cấp tạm thời", "Injunctions; Temporary protective measures", "", "The arbitral tribunal or competent court may order interim measures to preserve assets.", "Temporary relief such as freezing bank accounts, seizing assets, or prohibiting changes to goods pending a final arbitral award."],
-  ["Arbitrability / Non-arbitrable Dispute (n/np)", "Tính có thể giải quyết bằng trọng tài / Tranh chấp không thuộc thẩm quyền trọng tài", "Capability of settlement by arbitration", "", "Disputes involving criminal offences or family relations are non-arbitrable under domestic law.", "Whether a dispute's subject matter can legally be resolved by arbitration, typically limited to commercial, investment, or property-related disputes."],
-  ["Consolidation of Proceedings (np)", "Sự hợp nhất các thủ tục tố tụng trọng tài", "Joinder of claims; Merging arbitration cases", "", "The arbitration rules allow consolidation of proceedings arising from related commercial contracts.", "Combining multiple separate arbitrations involving related contracts or parties into a single proceeding to avoid conflicting awards."],
-  ["Emergency Arbitrator (np)", "Trọng tài viên khẩn cấp", "Urgent sole arbitrator", "", "An emergency arbitrator may be appointed before the main tribunal is formally constituted.", "A mechanism under modern institutional rules (VIAC, SIAC, ICC) allowing rapid appointment of an arbitrator within 24–48 hours to grant interim relief."]
-];
-
-const group3Part1Extra = [
-  ["Alternative Dispute Resolution (ADR) (np)", "Các phương thức giải quyết tranh chấp thay thế (Ngoài Tòa án)", "Out-of-court dispute settlement", "Judicial litigation", "ADR techniques such as mediation and arbitration offer greater flexibility and confidentiality.", "An umbrella term covering out-of-court dispute resolution mechanisms such as negotiation, mediation, arbitration, and expert determination."],
-  ["Interest-based vs. Rights-based Approach (np)", "Tiếp cận dựa trên lợi ích so với Tiếp cận dựa trên quyền pháp lý", "Value-created vs. Rule-applied resolution", "", "Mediation adopts an interest-based approach, whereas arbitration relies on a rights-based determination.", "A core distinction: mediation focuses on mutual commercial interests, whereas litigation and arbitration adjudicate legal rights and rules."],
-  ["Joint Sessions vs. Private Sessions (Caucus) (np)", "Các phiên họp hòa giải chung so với Phiên họp hòa giải riêng (Phiên họp kín)", "Open meetings vs. Private caucuses", "", "The mediator may hold joint mediation sessions or private caucuses with each party.", "Under VMC Mediation Rules (Article 6), a mediator may meet parties jointly or privately in separate caucuses to explore candid positions confidentially."],
-  ["Conciliatory Outcome (np)", "Kết quả hòa giải / Giải pháp thiện chí giữ quan hệ", "Amicable resolution; Harmonious settlement", "Adversarial outcome", "Mediation is preferred when commercial parties wish to achieve a conciliatory outcome.", "A primary goal of mediation: achieving an amicable solution that preserves long-term business relationships rather than creating adversarial confrontation."],
-  ["Court Costs / Financial Penalties for Refusal to Mediate (np)", "Án phí phạt do từ chối tham gia hòa giải bất hợp lý", "Adverse cost order; Financial sanctions", "", "In some jurisdictions, a party unreasonably refusing to mediate may face severe court costs penalties.", "Under English and Hong Kong case law, courts may impose adverse cost orders even on a winning party that unreasonably refused to mediate."],
-  ["Expert Determination & Med-Arb (np)", "Trưng cầu giám định chuyên gia & Mô hình kết hợp Hòa giải - Trọng tài", "Independent expert valuation & Hybrid ADR procedure", "", "Complex technical disputes often utilize expert determination or a med-arb structure.", "Specialized ADR mechanisms: expert determination for technical valuation and Med-Arb, which begins with mediation and shifts to binding arbitration if mediation fails."],
-  ["Speedy Settlement of Dispute (np)", "Giải quyết tranh chấp nhanh chóng / Cấp tốc", "Expedited resolution; Swift dispute settlement", "", "The mediator shall conduct proceedings considering the need for a speedy settlement of the dispute.", "A standard principle in VMC/VIAC rules emphasizing time- and cost-efficient dispute resolution compared to lengthy court litigation."],
-  ["Non-binding Proposal (np)", "Đề xuất giải pháp không có giá trị bắt buộc", "Non-binding recommendation; Advisory suggestion", "", "The mediator may make non-binding proposals for settlement at any stage.", "A settlement option suggested by a mediator that has no binding force unless both parties voluntarily agree and sign it."]
-];
-
-const group3Part3Extra = [
-  ["Challenge of Arbitrator (np)", "Khiếu nại / Thách thức tư cách trọng tài viên", "Challenge to an arbitrator; Disqualification of arbitrator", "", "A party may lodge a challenge of arbitrator if there exist circumstances giving rise to justifiable doubts as to their impartiality.", "Under Article 12 of the UNCITRAL Model Law and Article 42 of Vietnam's LCA 2010, a party's request to disqualify an arbitrator based on justifiable doubts about impartiality or independence."],
-  ["Statement of Claim & Statement of Defense (np)", "Đơn khởi kiện & Bản tự bảo vệ / Đơn giải trình", "Claimant's submission & Respondent's reply", "", "The respondent must submit its statement of defense within thirty days of receiving the statement of claim.", "The initial arbitral pleadings setting out the Claimant's claims and relief sought and the Respondent's factual and legal defenses."],
-  ["Terms of Reference (TOR) (np)", "Điều khoản tham chiếu / Văn bản xác định thẩm quyền tố tụng", "Arbitral reference document", "", "Under ICC Rules, the tribunal and parties sign the Terms of Reference to establish the roadmap of the arbitration.", "A procedural document under ICC arbitration summarizing the parties, tribunal details, claims, and issues to be determined."],
-  ["Ad Hoc Arbitration vs. Institutional Arbitration (np)", "Trọng tài vụ việc so với Trọng tài quy chế (Trung tâm trọng tài)", "Non-institutional vs. Administered arbitration", "", "Institutional arbitration is administered by an established arbitration center like VIAC or SIAC, unlike ad hoc arbitration.", "Arbitration administered by an institution (VIAC, ICC, SIAC) under its rules versus non-administered arbitration organized directly by the parties."],
-  ["Rules of Evidence / Document Production (np)", "Quy tắc về chứng cứ / Việc xuất trình chứng từ", "Discovery of documents; Evidentiary rules", "", "The tribunal applied the IBA Rules on the Taking of Evidence in International Arbitration.", "Evidentiary procedures—often guided by the IBA Rules—bridging Common Law document discovery and Civil Law evidentiary approaches."]
-];
-
-const group3Part4Extra = [
-  ["Partial / Interim Award vs. Final Award (np)", "Phán quyết một phần / Tạm thời so với Phán quyết chung thẩm", "Preliminary award vs. Definitive award", "", "The tribunal issued a partial award on liability before determining the quantum of damages in the final award.", "A partial award resolves a specific preliminary issue such as jurisdiction or liability before the final award determines remaining issues like quantum."],
-  ["Merits of the Case / Merits of the Award (np)", "Nội dung vụ tranh chấp / Nội dung phán quyết", "Substance of the dispute; Substantive issues", "", "The court reviewing the enforcement application cannot re-examine the merits of the case.", "The substantive factual and legal issues of a dispute, which national courts generally cannot re-examine during recognition and enforcement proceedings."],
-  ["Binding and Enforceable Award (np)", "Phán quyết có giá trị ràng buộc và bắt buộc thi hành", "Legally effective award; Executable decision", "", "An arbitral award becomes a binding and enforceable award once rendered in accordance with the lex arbitri.", "An award that takes binding legal effect upon issuance and may be enforced by competent courts or enforcement authorities."],
-  ["Exequatur / Order for Enforcement (n/np)", "Quyết định cho phép thi hành phán quyết trọng tài nước ngoài", "Enforcement order; Judicial confirmation", "", "The Vietnamese court issued an exequatur allowing the enforcement of the Singaporean award.", "A judicial order by a national court recognizing a foreign arbitral award and authorizing its enforcement within the territory."],
-  ["Suspension of Enforcement (np)", "Tạm đình chỉ / Tạm hoãn thi hành phán quyết", "Stay of execution; Temporary suspension of award", "", "Pursuant to Article 457 of the CPC, the court may order a suspension of enforcement while set-aside proceedings are pending in the country of origin.", "Under Articles 457 and 463 of Vietnam's CPC 2015, temporarily suspending enforcement proceedings while annulment proceedings are pending at the seat."]
-];
-
-const group3Part5Extra = [
-  ["Grounds for Setting Aside / Annulment Grounds (np)", "Các căn cứ hủy bỏ phán quyết trọng tài", "Vacatur grounds; Reasons for setting aside", "", "Article 68 of the Law on Commercial Arbitration 2010 specifies the explicit grounds for setting aside a domestic award.", "Statutory grounds (such as Article 68 of Vietnam's LCA 2010) allowing a competent court at the seat to annul an arbitral award."],
-  ["Fundamental Principles of Vietnamese Law (np)", "Các nguyên tắc cơ bản của pháp luật Việt Nam", "Public policy (Vietnamese statutory context)", "", "Vietnamese courts may set aside an award if it contradicts the fundamental principles of Vietnamese law.", "The statutory Vietnamese counterpart to public policy under Article 68(2)(dd) LCA 2010 and Article 459(2)(b) CPC 2015 for setting aside or refusing enforcement."],
-  ["Ex Officio Refusal / Ex Officio Grounds (np)", "Từ chối thi hành theo thẩm quyền đương nhiên (Tòa án tự xem xét)", "Sua sponte refusal; Mandatory court intervention", "", "Public policy violations constitute ex officio grounds for refusing recognition under Article V(2) of the New York Convention.", "Grounds under Article V(2) of the 1958 New York Convention (non-arbitrability and public policy) that a court raises on its own initiative without a party's motion."],
-  ["Lack of Proper Notice & Incapacity of Parties (np)", "Không được thông báo hợp lệ & Mất/Không có năng lực hành vi pháp lý", "Absence of due notice & Legal incapacity", "", "Lack of proper notice regarding the appointment of an arbitrator is a classic defense under the NYC 1958.", "Key defenses under Article V(1) of the 1958 New York Convention where a party lacked capacity or was not properly notified of the proceedings or arbitrator appointment."],
-  ["Scope of Submission to Arbitration (Ultra Petita) (np)", "Phạm vi thỏa thuận trọng tài / Ra phán quyết vượt quá yêu cầu", "Exceeding arbitral mandate; Excess of authority", "", "If an award deals with a dispute not contemplated by the submission to arbitration, it may be refused enforcement.", "A ground under Article V(1)(c) of the 1958 New York Convention for refusing enforcement when a tribunal decides matters beyond the parties' arbitration agreement."]
-];
-
-const group4Part1Extra = [
-  ["Spectrum of Risk (np)", "Dải rủi ro / Phổ rủi ro thanh toán", "Spectrum of commercial risk", "", "International trade presents a spectrum of risk, causing uncertainty over the timing of payments.", "The range of payment risk levels across international trade methods, from safest for the seller (cash-in-advance) to riskiest (open account or consignment)."],
-  ["Escrow Services (np)", "Dịch vụ ký quỹ trung gian / Tài khoản phong tỏa", "Third-party escrow arrangement", "", "With the advancement of the Internet, escrow services are becoming an option for cash-in-advance transactions.", "A payment mechanism where a neutral third party holds funds and releases payment to the seller only after the buyer confirms receipt of conforming goods."],
-  ["Extend Credit (vp)", "Cấp tín dụng / Cho nợ tiền hàng", "Grant credit terms; Offer deferred payment", "", "Exporters who are reluctant to extend credit may lose sales to foreign competitors.", "Allowing a buyer to receive goods upfront and pay after a specified period (such as 30, 60, or 90 days) under open account terms."],
-  ["Sight Payment vs. Deferred Payment (np)", "Thanh toán ngay khi xuất trình so với Thanh toán trả chậm", "Payment at sight vs. Term payment", "", "Drafts in documentary collection require payment either at sight or on a specified future date.", "Under documentary collection: sight payment (D/P) requires immediate payment upon presentation, whereas deferred payment (D/A) requires acceptance to pay on a future maturity date."],
-  ["Consignment Agreement (np)", "Hợp đồng bán hàng ký gửi", "Consignment sales contract", "", "Under a consignment agreement, the exporter retains title to the goods until they are sold by the distributor.", "A sales arrangement where the exporter retains ownership (title) of goods until a foreign distributor or agent sells them to the end buyer."]
-];
-
-const group4Part3Extra = [
-  ["ISBP (International Standard Banking Practice) (np)", "Tập quán Ngân hàng Tiêu chuẩn Quốc tế (Phiên bản ISBP 821)", "Standard banking guidelines", "", "ISBP 821 was developed as a supplementary guide to bridge gaps in the interpretation of UCP 600.", "Detailed ICC guidelines (such as ISBP 821) helping banking practitioners examine and assess documentary credit compliance in practice."],
-  ["eUCP (Version 2.1) (np)", "Phụ lục UCP về xuất trình chứng từ điện tử", "Digital UCP rules", "", "The ICC introduced eUCP Version 2.1 to accommodate digital technology and paperless trade.", "A supplement to UCP 600 governing documentary credits involving electronic records instead of traditional paper documents."],
-  ["Honor vs. Negotiate (vp)", "Thanh toán (Honor) so với Thương lượng / Chiết khấu (Negotiate)", "Pay/Incur deferred obligation vs. Purchase/Advance funds", "", "The issuing bank incurs a primary duty to honor, while a nominated bank may negotiate the draft.", "Under UCP 600: to honor is to pay at sight, incur a deferred payment undertaking, or accept a draft; to negotiate is to purchase drafts/documents by advancing funds."],
-  ["Five Banking Days Rule (np)", "Quy tắc 5 ngày làm việc ngân hàng", "Standardized examination timeframe", "", "UCP 600 replaced the vague 'reasonable time' with a strict limit of five banking days for document examination.", "Under Article 14(b) UCP 600, banks have a maximum of five banking days following the day of presentation to examine documents and decide whether to honor or refuse."],
-  ["Fraud Exception / Fraud Rule (np)", "Ngoại lệ lừa đảo (Ngoại lệ của Nguyên tắc độc lập L/C)", "Fraud doctrine", "", "Under the fraud exception, a court may enjoin bank payment if clear evidence of seller fraud is proven.", "The sole exception to the autonomy of credit principle, allowing a court to restrain bank payment upon clear proof of intentional seller fraud."],
-  ["Transferable Letter of Credit (np)", "Thư tín dụng có thể chuyển nhượng", "Transferable credit", "", "A transferable LC allows the first beneficiary to request the bank to make the credit available to second beneficiaries.", "Under Article 38 UCP 600, a credit used in intermediary trade allowing the first beneficiary to transfer part or all of the credit to actual suppliers."],
-  ["Back-to-Back Letter of Credit (np)", "Thư tín dụng đối ứng / Thư tín dụng giáp lưng", "Counter-credit; Secondary credit", "", "A back-to-back LC is an independent credit opened by an intermediary based on the security of the master LC.", "A structure of two independent credits where an intermediary uses the buyer's master LC as security to open a second LC in favor of the actual supplier."],
-  ["Expiry Date & Presentation Period (np)", "Ngày hết hạn hiệu lực L/C & Thời hạn xuất trình chứng từ", "Expiration date & Presentation deadline", "", "Documents must be presented on or before the expiry date and within the stipulated presentation period.", "Under Articles 6 and 14(c) UCP 600, every LC must state an expiry date, and absent a stipulated period, transport documents must be presented within 21 days after shipment."]
-];
-
-const group4Part4Extra = [
-  ["Combined / Multimodal Transport Document (np)", "Chứng từ vận tải đa phương thức / vận tải kết hợp", "Multimodal bill of lading", "", "Under Article 19 UCP 600, a Combined Transport Document is acceptable if it covers the entire carriage route.", "Under Article 19 UCP 600, a transport document covering at least two different modes of transport, acceptable when meeting UCP 600 requirements."],
-  ["Clean On Board Bill of Lading (np)", "Vận đơn đường biển hoàn hảo đã bốc hàng lên tàu", "Shipped clean bill of lading", "", "The bank requires a clean on board Bill of Lading confirming goods are received in apparent good order.", "A bill of lading confirming goods have been loaded onto the vessel and bearing no clauses noting defective condition of goods or packaging."],
-  ["Commercial Invoice (np)", "Hóa đơn thương mại", "Exporter's invoice", "", "Under Article 18 UCP 600, the description of goods in the commercial invoice must correspond with that in the credit.", "An invoice issued by the beneficiary; under Article 18 UCP 600, its description of goods must strictly correspond with the description in the credit."],
-  ["Minor Typographical Errors (np)", "Lỗi chính tả nhỏ / Lỗi đánh máy không trọng yếu", "Typo defects; Minor clerical errors", "", "UCP 600 introduced flexibility so that minor typographical errors do not automatically trigger rejection.", "Insignificant spelling or typing errors (such as a slight misspelling of a company name when other details match) that do not constitute valid discrepancies under UCP 600."],
-  ["Notice of Refusal / Notice of Discrepancy (np)", "Thông báo từ chối thanh toán do có bất đồng chứng từ", "Refusal notice; Discrepancy notice", "", "The bank issuing a notice of refusal must state each discrepancy and the disposition of documents.", "Under Article 16 UCP 600, a single notice sent by a refusing bank stating every discrepancy and how the documents are being held or returned."],
-  ["Demand Guarantee / First Demand Guarantee (np)", "Bảo lãnh theo yêu cầu / Bảo lãnh độc lập", "Independent guarantee; Bank guarantee on first demand", "", "A demand guarantee requires the guarantor bank to pay immediately upon the beneficiary's written demand.", "Governed by ICC URDG 758, an independent bank undertaking to pay promptly upon a complying written demand without investigating the underlying breach."],
-  ["Force Majeure Exemption under UCP 600 (np)", "Miễn trách nhiệm do bất khả kháng trong UCP 600", "Bank closure due to Acts of God", "", "Under Article 36 UCP 600, banks assume no liability for consequences arising out of the interruption of business by Acts of God.", "Under Article 36 UCP 600, banks are not liable for business interruptions caused by Acts of God and will not honor documents if the LC expires during closure, unless otherwise stated."]
-];
-
-const group5Words = [
-  // PART 1: Legal Modal Verbs, Conditionals & Structures
-  ["Part 1", "Shall (modal)", "Phải / Có nghĩa vụ bắt buộc (Nghĩa vụ hợp đồng)", "Must; Be obliged to", "May", "The seller shall deliver the goods in conformity with the contract.", "Legal modal verb expressing a mandatory contractual duty or obligation."],
-  ["Part 1", "Must (modal)", "Bắt buộc phải (Quy trình, thủ tục, thời hạn)", "Have to; Be required to", "May", "The buyer must give notice of non-conformity within a reasonable time.", "Legal modal verb indicating a mandatory procedural formality, condition, or deadline."],
-  ["Part 1", "May (modal)", "Có quyền / Có thể (Tùy nghi lựa chọn)", "Be entitled to; Have the right to", "Shall not; May not", "The aggrieved party may claim damages in addition to avoidance.", "Legal modal verb granting a right, option, or discretion rather than an obligation."],
-  ["Part 1", "Should (modal)", "Nên (Khuyến nghị / Cam kết mềm)", "Ought to", "", "Parties should draft force majeure clauses clearly to avoid disputes.", "Modal verb expressing a recommendation or soft commitment rather than a strict legal duty."],
-  ["Part 1", "Shall not / May not (modal)", "Không được / Bị cấm / Giới hạn trách nhiệm", "Be prohibited from; Must not", "May; Shall", "A mediator shall not impose a binding settlement on the parties.", "Negative legal modals indicating strict prohibition or a limitation of authority or liability."],
-  ["Part 1", "Only if (conj)", "Chỉ khi (Điều kiện bắt buộc)", "Solely when; Provided that", "", "The buyer may require substitute goods only if the breach is fundamental.", "Conditional phrase introducing a strict prerequisite that must be satisfied for a right or consequence to apply."],
-  ["Part 1", "Provided that (conj)", "Với điều kiện là / Miễn là", "On condition that; Subject to the proviso that", "", "An award may be enforced provided that it complies with the New York Convention.", "Formal legal conjunction introducing a binding condition or proviso."],
-  ["Part 1", "Unless / Except where (conj)", "Trừ trường hợp / Trừ khi", "Save where; Apart from cases where", "", "The CISG applies automatically unless the parties have expressly excluded it.", "Limiting conjunction introducing an exception to a general legal rule."],
-  ["Part 1", "It is undisputed that... (structure)", "Không ai tranh cãi rằng / Điều hiển nhiên là...", "It is uncontested that; Clearly", "", "It is undisputed that Vietnam is a Contracting State to the CISG.", "Formal dummy-'it' legal structure used to state an established or agreed legal premise."],
-  ["Part 1", "It remains uncertain whether... (structure)", "Việc ... hay không vẫn chưa chắc chắn", "It is unclear whether", "", "It remains uncertain whether wild currency devaluation qualifies as an impediment.", "Formal dummy-'it' noun-clause structure expressing unresolved legal ambiguity."],
-  ["Part 1", "The tribunal must determine whether... (structure)", "Hội đồng trọng tài phải xác định liệu ... hay không", "The court must decide whether", "", "The tribunal must determine whether the lack of conformity amounts to a fundamental breach.", "Standard legal framing using a noun clause to state the core legal issue to be adjudicated."],
-
-  // PART 2: Prepositions I — Language Focus & Preposition Matching
-  ["Part 2", "In conformity with (prep phrase)", "Phù hợp với, tuân thủ theo", "Compliant with; In accordance with", "Contrary to; Non-conforming to", "The microchips supplied must be in conformity with the technical specifications.", "Prepositional phrase meaning goods or performance comply with contract requirements.", "with", "The microchips supplied must be in conformity ______ the technical specifications."],
-  ["Part 2", "Derogate from (v + prep)", "Làm chệch đi / Không áp dụng quy định", "Deviate from; Depart from", "Comply with; Adhere to", "The parties may derogate from any provisions of the Convention.", "Verb + preposition meaning to exclude or modify the application of a statutory rule.", "from", "The parties may derogate ______ any provisions of the Convention."],
-  ["Part 2", "Subject to (adj + prep)", "Tùy thuộc vào / Chịu sự điều chỉnh của", "Conditional upon; Governed by", "Independent of", "The agreement is final, subject to approval from the regulatory authorities.", "Phrase meaning validity or effect depends on a condition or governing rule.", "to", "The agreement is final, subject ______ approval from the regulatory authorities."],
-  ["Part 2", "Exemption from (n + prep)", "Miễn trừ khỏi (nghĩa vụ / trách nhiệm)", "Release from; Immunity from", "Liability for", "Article 79 provides an exemption from liability for damages.", "Noun + preposition referring to relief from legal liability when legal conditions are met.", "from", "Article 79 provides an exemption ______ liability for damages."],
-  ["Part 2", "Recourse to (n + prep)", "Viện dẫn / Tìm đến (phương thức giải quyết)", "Resort to; Turning to", "", "The contract states that the parties' first recourse to a dispute is arbitration.", "Noun + preposition meaning turning to a legal remedy or dispute settlement mechanism.", "to", "The contract states that the parties' first recourse ______ a dispute is arbitration."],
-  ["Part 2", "Irrespective of (prep phrase)", "Bất kể / Không phân biệt", "Regardless of", "Depending on", "The CISG applies irrespective of the legal tradition of the Contracting States.", "Prepositional phrase meaning without regard to a stated factor.", "of", "The CISG applies irrespective ______ the legal tradition of the Contracting States."],
-  ["Part 2", "By virtue of (prep phrase)", "Bởi vì / Theo thẩm quyền của", "Pursuant to; By reason of", "", "The director has authority by virtue of the power granted by the board.", "Formal phrase meaning by the authority or legal force of something.", "of", "The director has authority by virtue ______ the power granted by the board."],
-  ["Part 2", "Vulnerable to (adj + prep)", "Dễ bị tổn thương / Phải chịu (thiệt hại)", "Exposed to; Susceptible to", "Immune to; Protected from", "Without insurance, a business is highly vulnerable to financial losses.", "Adjective + preposition indicating exposure to commercial or legal risk.", "to", "Without insurance, a business is highly vulnerable ______ financial losses."],
-  ["Part 2", "Derive benefit from (vp + prep)", "Thu được lợi ích từ", "Gain advantage from; Benefit from", "", "Exporters can derive significant benefit from the new trade agreement.", "Collocation meaning to obtain commercial or legal advantages from an arrangement.", "from", "Exporters can derive significant benefit ______ the new trade agreement.", "Exporters can ________ the new trade agreement."],
-  ["Part 2", "Retention of title (in / over) (np)", "Bảo lưu quyền sở hữu (đối với tài sản)", "Reservation of title", "", "Under a retention of title clause, the seller retains property in the goods.", "Clause reserving ownership in the seller until payment is completed.", "in", "Under a retention of title clause, the seller retains property ______ the goods."],
-  ["Part 2", "Contribute to (v + prep)", "Đóng góp vào / Dẫn đến", "Lead to; Assist in", "", "Careful drafting contributes significantly to avoiding future disputes.", "Verb + preposition meaning to help bring about a legal or commercial outcome.", "to", "Careful drafting contributes significantly ______ avoiding future disputes.", "Careful drafting ________ avoiding future disputes."],
-
-  // PART 3: Prepositions II — CISG & Contract Drafting
-  ["Part 3", "Pursuant to (prep phrase)", "Căn cứ theo / Theo quy định của", "In accordance with; Under", "", "Pursuant to Article 79, the seller is exempted from liability.", "Formal expression citing the legal provision or contract clause governing an action.", "to", "Pursuant ______ Article 79, the seller is exempted from liability."],
-  ["Part 3", "In accordance with (prep phrase)", "Phù hợp với / Đúng theo quy định", "In conformity with; Pursuant to", "In breach of", "The contract shall be construed in accordance with the provisions of CISG.", "Standard drafting phrase requiring interpretation or action to follow stated rules.", "with", "The contract shall be construed in accordance ______ the provisions of CISG."],
-  ["Part 3", "Arising out of / Arising from (participle + prep)", "Phát sinh từ (hợp đồng / vi phạm)", "Stemming from; Resulting from", "", "Any dispute arising out of this contract shall be referred to arbitration.", "Standard dispute-clause wording covering claims originating from a contract.", "out of", "Any dispute arising ______ this contract shall be referred to arbitration."],
-  ["Part 3", "To the extent that (conj/prep phrase)", "Trong phạm vi mà", "Insofar as; Up to the point that", "", "The seller is not liable to the extent that delay is caused by force majeure.", "Limiting phrase defining the exact scope within which a rule or exemption applies.", "that", "The seller is not liable to the extent ______ delay is caused by force majeure."],
-  ["Part 3", "Without prior written consent of (prep phrase)", "Nếu không có sự đồng ý trước bằng văn bản của", "Absent advance written approval of", "", "Neither party shall assign rights without the prior written consent of the other.", "Contractual restriction prohibiting assignment or change without written permission.", "of", "Neither party shall assign rights without the prior written consent ______ the other.", "Neither party shall assign rights ________ the other."],
-  ["Part 3", "Without prejudice to (prep phrase)", "Không làm phương hại / ảnh hưởng đến", "Without affecting; Preserving", "", "The contract may be terminated without prejudice to any accrued rights.", "Legal phrase preserving existing rights or remedies when exercising another right.", "to", "The contract may be terminated without prejudice ______ any accrued rights."],
-  ["Part 3", "In the event of / In case of (prep phrase)", "Trong trường hợp", "If; Upon the occurrence of", "", "In the event of non-payment, the seller may suspend further deliveries.", "Conditional prepositional phrase introducing a contingency such as breach or default.", "of", "In the event ______ non-payment, the seller may suspend further deliveries."],
-  ["Part 3", "On behalf of (prep phrase)", "Thay mặt / Đại diện cho", "Representing; As agent for", "", "The issuing bank issues the credit on behalf of the buyer.", "Phrase indicating that one party acts as representative or agent for another.", "of", "The issuing bank issues the credit on behalf ______ the buyer."],
-
-  // PART 4: Prepositions III — Performance, Breach & Damages
-  ["Part 4", "In conjunction with (prep phrase)", "Đồng thời với / Cùng với", "Together with; Alongside", "", "A request for repair must be made in conjunction with the notice.", "Phrase meaning one procedural notice or action must accompany another.", "with", "A request for repair must be made in conjunction ______ the notice."],
-  ["Part 4", "In reliance on (prep phrase)", "Dựa trên sự tin tưởng vào", "Relying upon; Based on", "", "Reliance damages cover expenses incurred in reliance on the promises.", "Phrase referring to actions or expenses undertaken because a party trusted a promise.", "on", "Reliance damages cover expenses incurred in reliance ______ the promises."],
-  ["Part 4", "Beyond (one's) reasonable control (prep phrase)", "Vượt quá khả năng kiểm soát hợp lý", "Outside one's sphere of control", "Within one's control", "The delay was caused by an event beyond the seller's reasonable control.", "Key force majeure / Article 79 CISG phrase describing external impediments.", "beyond", "The delay was caused by an event ______ the seller's reasonable control."],
-  ["Part 4", "Burden of proof (on / lies with) (np)", "Nghĩa vụ chứng minh (thuộc về)", "Onus of proof resting with", "", "The burden of proof lies with the party alleging non-conformity.", "Phrase specifying which party must prove disputed facts in legal proceedings.", "with", "The burden of proof lies ______ the party alleging non-conformity."],
-  ["Part 4", "Within one's sphere of risk (prep phrase)", "Thuộc phạm vi rủi ro của", "Within one's scope of responsibility", "Beyond one's sphere of risk", "Suppliers are generally considered to be within the seller's sphere of risk.", "Phrase identifying risks a party is legally deemed to bear.", "within", "Suppliers are generally considered to be ______ the seller's sphere of risk."],
-  ["Part 4", "Within a reasonable time (prep phrase)", "Trong một thời hạn hợp lý", "Seasonably; Without unreasonable delay", "After undue delay", "Notice of non-conformity must be given within a reasonable time.", "Standard CISG time requirement evaluated according to commercial circumstances.", "within", "Notice of non-conformity must be given ______ a reasonable time."],
-  ["Part 4", "Without undue delay (prep phrase)", "Không được chậm trễ bất hợp lý", "Promptly; Immediately", "With unreasonable delay", "The seller must object to non-material alterations without undue delay.", "Urgent notice standard in CISG Articles 19(2) and 21.", "without", "The seller must object to non-material alterations ______ undue delay."],
-
-  // PART 5: Prepositions IV — Incoterms 2020 & UCP 600
-  ["Part 5", "On their face (prep phrase)", "Trên bề mặt chứng từ (Hình thức bên ngoài)", "On the face of the documents", "", "Banks must examine presented documents on their face.", "UCP 600 principle that banks verify apparent compliance from documents alone.", "on", "Banks must examine presented documents ______ their face."],
-  ["Part 5", "In favor of / In favour of (prep phrase)", "Có lợi cho / Đứng tên người thụ hưởng", "Payable to; For the benefit of", "", "The LC must be issued in favor of the seller as the beneficiary.", "Banking phrase designating the beneficiary of a credit or insurance policy.", "of", "The LC must be issued in favor ______ the seller as the beneficiary."],
-  ["Part 5", "At sight vs. On a specified date (prep phrase)", "Trả ngay khi xuất trình / Trả vào ngày ấn định", "Upon presentation vs. At maturity", "", "Drafts require payment either at sight or on a specified future date.", "Payment timing terms in documentary collections and letters of credit.", "at", "Drafts require payment either ______ sight or on a specified future date."],
-  ["Part 5", "On board (prep phrase)", "Đã bốc hàng lên tàu", "Loaded onto the vessel", "", "A clean on board bill of lading confirms goods are loaded on the vessel.", "Shipping notation proving cargo has actually been placed onto the carrying ship.", "on", "A clean ______ board bill of lading confirms goods are loaded on the vessel."],
-  ["Part 5", "At the point / place of delivery (prep phrase)", "Tại điểm / địa điểm giao hàng", "At the handover point", "", "Risk transfers to the buyer at the point of delivery to the carrier.", "Incoterms phrase pinpointing where risk passes from seller to buyer.", "at", "Risk transfers to the buyer ______ the point of delivery to the carrier."],
-  ["Part 5", "In transit (prep phrase)", "Trong quá trình quá cảnh / vận chuyển", "During carriage; En route", "", "The buyer handles any customs procedures in transit countries.", "Phrase describing goods while being transported across borders to the destination.", "in", "The buyer handles any customs procedures ______ transit countries."],
-
-  // PART 6: Prepositions V — Litigation & Arbitration
-  ["Part 6", "Binding on / Binding upon (adj + prep)", "Có giá trị ràng buộc đối với", "Enforceable against; Obligatory upon", "Non-binding on", "The arbitral award is final and binding upon both parties.", "Phrase stating that a decision or contract legally obligates the parties.", "upon", "The arbitral award is final and binding ______ both parties."],
-  ["Part 6", "In confidence (prep phrase)", "Được tiến hành bảo mật / Kín", "Confidentially; Privately", "In public", "Mediation sessions are strictly conducted in confidence.", "Phrase indicating proceedings are private and protected from public disclosure.", "in", "Mediation sessions are strictly conducted ______ confidence."],
-  ["Part 6", "Subject to appeal (adj + prep)", "Chịu sự kháng cáo / Bị kháng cáo", "Appealable", "Final; Not subject to appeal", "Arbitral awards are generally not subject to appeal on the merits.", "Phrase describing whether a decision can be challenged before a higher court.", "to", "Arbitral awards are generally not subject ______ appeal on the merits."],
-  ["Part 6", "Set aside (vp)", "Hủy bỏ (phán quyết trọng tài)", "Annul; Vacate", "Enforce; Confirm", "A competent court at the arbitral seat may set aside the award.", "Phrasal verb for judicial annulment of an arbitral award at the seat.", "aside", "A competent court at the arbitral seat may set ______ the award."],
-  ["Part 6", "Ex officio (prep phrase)", "Theo thẩm quyền đương nhiên (Tòa án tự xét)", "Sua sponte; Of its own motion", "", "Public policy violations constitute ex officio grounds for refusal.", "Latin phrase meaning a court acts on its own initiative without a party's request.", "ex", "Public policy violations constitute ______ officio grounds for refusal."]
-];
-
-(function upgradeExisting(){
-  if(!db.groups.some(g=>g.id==="g2")){
-    db.groups.push({id:"g2",name:"Nhóm 2",parts:["Part 4","Part 5","Part 6"]});
-  }
-
-  if(!db.groups.some(g=>g.id==="g3")){
-    db.groups.push({id:"g3",name:"Nhóm 3",parts:["Part 1","Part 2","Part 3","Part 4","Part 5"]});
-  }
-
-  let g4=db.groups.find(g=>g.id==="g4"||g.name.trim().toLowerCase()==="nhóm 4");
-  if(!g4){
-    g4={id:"g4",name:"Nhóm 4",parts:["Part 1","Part 2","Part 3","Part 4","Part 5"]};
-    db.groups.push(g4);
-  }
-  ["Part 1","Part 2","Part 3","Part 4","Part 5"].forEach(p=>{
-    if(!g4.parts.includes(p)) g4.parts.push(p);
-  });
-  const g4Id=g4.id;
-
-  let g5=db.groups.find(g=>g.id==="g5"||g.name.trim().toLowerCase().startsWith("nhóm 5"));
-  if(!g5){
-    g5={id:"g5",name:"Nhóm 5 · Modals & Prepositions",parts:["Part 1","Part 2","Part 3","Part 4","Part 5","Part 6"]};
-    db.groups.push(g5);
-  }
-  const g5Id=g5.id;
-  const existing=new Set(db.words.map(w=>w.term.toLowerCase()));
-  const existingInG5=new Set(db.words.filter(w=>w.group===g5Id).map(w=>w.term.toLowerCase()));
-
-  group1Part1Extra.forEach((x,i)=>{
-    if(existing.has(x[0].toLowerCase())) return;
-    existing.add(x[0].toLowerCase());
-
-    db.words.push({
-      id:"g1p1w"+i,
-      group:"g1",
-      part:"Part 1",
-      term:x[0],
-      meaning:x[1],
-      syn:x[2],
-      ant:x[3],
-      example:x[4],
-      definition:x[5],
-      rating:null
-    });
-  });
-
-  group1Part2Extra.forEach((x,i)=>{
-    if(existing.has(x[0].toLowerCase())) return;
-    existing.add(x[0].toLowerCase());
-
-    db.words.push({
-      id:"g1p2w"+i,
-      group:"g1",
-      part:"Part 2",
-      term:x[0],
-      meaning:x[1],
-      syn:x[2],
-      ant:x[3],
-      example:x[4],
-      definition:x[5],
-      rating:null
-    });
-  });
-
-  group1Part3Extra.forEach((x,i)=>{
-    if(existing.has(x[0].toLowerCase())) return;
-    existing.add(x[0].toLowerCase());
-
-    db.words.push({
-      id:"g1p3w"+i,
-      group:"g1",
-      part:"Part 3",
-      term:x[0],
-      meaning:x[1],
-      syn:x[2],
-      ant:x[3],
-      example:x[4],
-      definition:x[5],
-      rating:null
-    });
-  });
-
-  group2Part4Extra.forEach((x,i)=>{
-    if(existing.has(x[0].toLowerCase())) return;
-    existing.add(x[0].toLowerCase());
-
-    db.words.push({
-      id:"g2p4w"+i,
-      group:"g2",
-      part:"Part 4",
-      term:x[0],
-      meaning:x[1],
-      syn:x[2],
-      ant:x[3],
-      example:x[4],
-      definition:x[5],
-      rating:null
-    });
-  });
-
-  group2Part5Extra.forEach((x,i)=>{
-    if(existing.has(x[0].toLowerCase())) return;
-    existing.add(x[0].toLowerCase());
-
-    db.words.push({
-      id:"g2p5w"+i,
-      group:"g2",
-      part:"Part 5",
-      term:x[0],
-      meaning:x[1],
-      syn:x[2],
-      ant:x[3],
-      example:x[4],
-      definition:x[5],
-      rating:null
-    });
-  });
-
-  group2Part6Extra.forEach((x,i)=>{
-    if(existing.has(x[0].toLowerCase())) return;
-    existing.add(x[0].toLowerCase());
-
-    db.words.push({
-      id:"g2p6w"+i,
-      group:"g2",
-      part:"Part 6",
-      term:x[0],
-      meaning:x[1],
-      syn:x[2],
-      ant:x[3],
-      example:x[4],
-      definition:x[5],
-      rating:null
-    });
-  });
-
-  group3Part2Extra.forEach((x,i)=>{
-    if(existing.has(x[0].toLowerCase())) return;
-    existing.add(x[0].toLowerCase());
-
-    db.words.push({
-      id:"g3p2w"+i,
-      group:"g3",
-      part:"Part 2",
-      term:x[0],
-      meaning:x[1],
-      syn:x[2],
-      ant:x[3],
-      example:x[4],
-      definition:x[5],
-      rating:null
-    });
-  });
-
-  group3Part1Extra.forEach((x,i)=>{
-    if(existing.has(x[0].toLowerCase())) return;
-    existing.add(x[0].toLowerCase());
-
-    db.words.push({
-      id:"g3p1w"+i,
-      group:"g3",
-      part:"Part 1",
-      term:x[0],
-      meaning:x[1],
-      syn:x[2],
-      ant:x[3],
-      example:x[4],
-      definition:x[5],
-      rating:null
-    });
-  });
-
-  group3Part3Extra.forEach((x,i)=>{
-    if(existing.has(x[0].toLowerCase())) return;
-    existing.add(x[0].toLowerCase());
-
-    db.words.push({
-      id:"g3p3w"+i,
-      group:"g3",
-      part:"Part 3",
-      term:x[0],
-      meaning:x[1],
-      syn:x[2],
-      ant:x[3],
-      example:x[4],
-      definition:x[5],
-      rating:null
-    });
-  });
-
-  group3Part4Extra.forEach((x,i)=>{
-    if(existing.has(x[0].toLowerCase())) return;
-    existing.add(x[0].toLowerCase());
-
-    db.words.push({
-      id:"g3p4w"+i,
-      group:"g3",
-      part:"Part 4",
-      term:x[0],
-      meaning:x[1],
-      syn:x[2],
-      ant:x[3],
-      example:x[4],
-      definition:x[5],
-      rating:null
-    });
-  });
-
-  group3Part5Extra.forEach((x,i)=>{
-    if(existing.has(x[0].toLowerCase())) return;
-    existing.add(x[0].toLowerCase());
-
-    db.words.push({
-      id:"g3p5w"+i,
-      group:"g3",
-      part:"Part 5",
-      term:x[0],
-      meaning:x[1],
-      syn:x[2],
-      ant:x[3],
-      example:x[4],
-      definition:x[5],
-      rating:null
-    });
-  });
-
-  group4Part1Extra.forEach((x,i)=>{
-    if(existing.has(x[0].toLowerCase())) return;
-    existing.add(x[0].toLowerCase());
-
-    db.words.push({
-      id:"g4p1w"+i,
-      group:g4Id,
-      part:"Part 1",
-      term:x[0],
-      meaning:x[1],
-      syn:x[2],
-      ant:x[3],
-      example:x[4],
-      definition:x[5],
-      rating:null
-    });
-  });
-
-  group4Part3Extra.forEach((x,i)=>{
-    if(existing.has(x[0].toLowerCase())) return;
-    existing.add(x[0].toLowerCase());
-
-    db.words.push({
-      id:"g4p3w"+i,
-      group:g4Id,
-      part:"Part 3",
-      term:x[0],
-      meaning:x[1],
-      syn:x[2],
-      ant:x[3],
-      example:x[4],
-      definition:x[5],
-      rating:null
-    });
-  });
-
-  group4Part4Extra.forEach((x,i)=>{
-    if(existing.has(x[0].toLowerCase())) return;
-    existing.add(x[0].toLowerCase());
-
-    db.words.push({
-      id:"g4p4w"+i,
-      group:g4Id,
-      part:"Part 4",
-      term:x[0],
-      meaning:x[1],
-      syn:x[2],
-      ant:x[3],
-      example:x[4],
-      definition:x[5],
-      rating:null
-    });
-  });
-
-  group5Words.forEach((x,i)=>{
-    if(existingInG5.has(x[1].toLowerCase())) return;
-    existingInG5.add(x[1].toLowerCase());
-
-    db.words.push({
-      id:"g5w"+i,
-      group:g5Id,
-      part:x[0],
-      term:x[1],
-      meaning:x[2],
-      syn:x[3],
-      ant:x[4],
-      example:x[5],
-      definition:x[6],
-      prep:x[7]||"",
-      prepPrompt:x[8]||"",
-      fullPrompt:x[9]||"",
-      rating:null
-    });
-  });
-
-  group3Words.forEach((x,i)=>{
-    if(existing.has(x[0].toLowerCase())) return;
-    existing.add(x[0].toLowerCase());
-
-    const part = i < 6 ? "Part 1"
-      : i < 11 ? "Part 2"
-      : i < 17 ? "Part 3"
-      : i < 25 ? "Part 4"
-      : "Part 5";
-
-    db.words.push({
-      id:"g3w"+i,
-      group:"g3",
-      part,
-      term:x[0],
-      meaning:x[1],
-      syn:x[2],
-      ant:x[3],
-      example:x[4],
-      definition:x[5],
-      rating:null
-    });
-  });
-
+let db = JSON.parse(localStorage.getItem("chineseHskStudio") || "null");
+if (!db || !Array.isArray(db.groups) || !Array.isArray(db.words)) {
+  db = {
+    groups: seedGroups,
+    words: initial.map((x, i) => ({
+      id: "w" + i,
+      group: x[0],
+      part: x[1],
+      term: x[2],
+      pinyin: x[3] || "",
+      meaning: x[4],
+      syn: x[5] || "",
+      ant: x[6] || "",
+      example: x[7] || "",
+      definition: x[8] || "",
+      rating: null
+    }))
+  };
   save();
-})();
+}
 
-let selectedGroup="g1",selectedPart="all",selectedStatus="all",view="study",deck=[],cardIndex=0,flipped=false,mode="match",gameQuestions=[],gameIndex=0,gameScore=0,gameAnswered=false,gameDone=false,wrongWords=[];
-function groupWords(){
+function save() {
+  localStorage.setItem("chineseHskStudio", JSON.stringify(db));
+}
+
+function applyTheme(theme) {
+  document.body.dataset.theme = theme;
+  localStorage.setItem("chineseHskTheme", theme);
+  const b = document.getElementById("themeToggle");
+  if (b) b.textContent = theme === "dark" ? "☀ Sáng" : "☾ Tối";
+}
+
+function toggleTheme() {
+  applyTheme(document.body.dataset.theme === "dark" ? "light" : "dark");
+}
+
+let selectedGroup = "hsk1",
+  selectedPart = "all",
+  selectedStatus = "all",
+  view = "study",
+  deck = [],
+  cardIndex = 0,
+  flipped = false,
+  mode = "match",
+  gameQuestions = [],
+  gameIndex = 0,
+  gameScore = 0,
+  gameAnswered = false,
+  gameDone = false,
+  wrongWords = [];
+
+function groupWords() {
   return db.words
-    .filter(w=>selectedGroup==="all"||w.group===selectedGroup)
-    .filter(w=>selectedPart==="all"||w.part===selectedPart)
-    .filter(w=>{
-      if(selectedStatus==="unlearned") return w.rating!==true;
-      if(selectedStatus==="hard") return w.rating===false;
-      if(selectedStatus==="known") return w.rating===true;
+    .filter(w => selectedGroup === "all" || w.group === selectedGroup)
+    .filter(w => selectedPart === "all" || w.part === selectedPart)
+    .filter(w => {
+      if (selectedStatus === "unlearned") return w.rating !== true;
+      if (selectedStatus === "hard") return w.rating === false;
+      if (selectedStatus === "known") return w.rating === true;
       return true;
     });
 }
-function selectStatus(s){selectedStatus=s;if(view==="study")buildDeck();if(view==="game")startGame();if(view==="stats")renderStreakAndStats();if(view==="manage")renderManage();}
-function setView(v){
-  view=v;
-  ["study","game","exam","stats","manage"].forEach(x=>{
-    const el=document.getElementById(x+"View");
-    const tab=document.getElementById("tab"+x[0].toUpperCase()+x.slice(1));
-    if(el) el.classList.toggle("hidden",x!==v);
-    if(tab) tab.classList.toggle("active",x===v);
-  });
-  if(v==="study")renderCard();
-  if(v==="game")startGame();
-  if(v==="exam")renderTranslationSession();
-  if(v==="stats")renderStreakAndStats();
-  if(v==="manage")renderManage();
-}
-function renderGroups(){let el=document.getElementById("groupCards");let html=`<button class="group ${selectedGroup==="all"?"selected":""}" onclick="selectGroup('all','all')"><h3>Toàn bộ từ vựng</h3><p>Tất cả nhóm và Part đã tạo</p><div class="count">${db.words.length} từ</div></button>`;db.groups.forEach(g=>{let n=db.words.filter(w=>w.group===g.id).length;html+=`<button class="group ${selectedGroup===g.id?"selected":""}" onclick="selectGroup('${g.id}','all')"><h3>${esc(g.name)}</h3><p>${esc(g.parts.join(" · "))}</p><div class="count">${n} từ</div></button>`});el.innerHTML=html;document.getElementById("totalStat").textContent=db.words.length;document.getElementById("groupStat").textContent=db.groups.length;document.getElementById("knownStat").textContent=db.words.filter(w=>w.rating===true).length;
-let pf=document.getElementById("partFilter");if(pf){let parts=selectedGroup==="all"?[...new Set(db.groups.flatMap(g=>g.parts))]:(db.groups.find(g=>g.id===selectedGroup)?.parts||[]);pf.innerHTML='<option value="all">Tất cả Part trong phạm vi</option>'+parts.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");pf.value=selectedPart;}
-}
-function selectGroup(g,p){selectedGroup=g;selectedPart=p;renderGroups();if(view==="study")buildDeck();if(view==="game")startGame();if(view==="stats")renderStreakAndStats();if(view==="manage")renderManage();}
-function selectPart(p){selectedPart=p;renderGroups();if(view==="study")buildDeck();if(view==="game")startGame();if(view==="stats")renderStreakAndStats();if(view==="manage")renderManage();}
-function buildDeck(){deck=groupWords();cardIndex=0;flipped=false;renderCard();}
-function renderCard(){if(!deck.length)buildDeckSafe();let w=deck[cardIndex];if(!w){document.getElementById("frontTerm").textContent="Chưa có từ trong phạm vi này.";return}document.getElementById("frontTerm").textContent=w.term;document.getElementById("backMeaning").textContent=w.meaning;document.getElementById("synonyms").innerHTML="<b>Synonyms:</b> "+(w.syn||"—").split(";").join(", ");document.getElementById("antonyms").innerHTML="<b>Antonyms:</b> "+(w.ant||"—").split(";").join(", ");document.getElementById("example").textContent=w.example?"“"+w.example+"”":"";document.getElementById("backContent").classList.toggle("hidden",!flipped);document.getElementById("tapHint").classList.toggle("hidden",flipped);document.getElementById("studyCounter").textContent=(cardIndex+1)+" / "+deck.length;let known=deck.filter(x=>x.rating===true).length;document.getElementById("studyProgress").style.width=(deck.length?known/deck.length*100:0)+"%";document.getElementById("progressText").textContent=known+" / "+deck.length+" từ đã đánh dấu đã thuộc";document.getElementById("studySubtitle").textContent=(selectedGroup==="all"?"Toàn bộ từ vựng":db.groups.find(g=>g.id===selectedGroup)?.name)+" · "+(selectedPart==="all"?"Tất cả Part":selectedPart);}
-function buildDeckSafe(){deck=[];cardIndex=0;document.getElementById("frontTerm").textContent="Chưa có từ trong phạm vi này.";}
-function flipCard(){flipped=!flipped;renderCard()}
-function nextCard(){if(!deck.length)return;cardIndex=(cardIndex+1)%deck.length;flipped=false;renderCard()}
-function prevCard(){if(!deck.length)return;cardIndex=(cardIndex-1+deck.length)%deck.length;flipped=false;renderCard()}
-function todayKey(){
-  const d=new Date();
-  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+
+function selectStatus(s) {
+  selectedStatus = s;
+  if (view === "study") buildDeck();
+  if (view === "game") startGame();
+  if (view === "stats") renderStreakAndStats();
+  if (view === "manage") renderManage();
 }
 
-function getStreakData(){
-  if(!db.streak){
-    db.streak={current:0,best:0,lastDate:null,reviewedDate:null,reviewedToday:[]};
+function setView(v) {
+  view = v;
+  ["study", "game", "exam", "stats", "manage"].forEach(x => {
+    const el = document.getElementById(x + "View");
+    const tab = document.getElementById("tab" + x[0].toUpperCase() + x.slice(1));
+    if (el) el.classList.toggle("hidden", x !== v);
+    if (tab) tab.classList.toggle("active", x === v);
+  });
+  if (v === "study") renderCard();
+  if (v === "game") startGame();
+  if (v === "exam") renderTranslationSession();
+  if (v === "stats") renderStreakAndStats();
+  if (v === "manage") renderManage();
+}
+
+function renderGroups() {
+  let el = document.getElementById("groupCards");
+  let html = `<button class="group ${selectedGroup === "all" ? "selected" : ""}" onclick="selectGroup('all','all')"><h3>Toàn bộ từ vựng</h3><p>HSK 1 · 2 · 3 · 5</p><div class="count">${db.words.length} từ</div></button>`;
+  db.groups.forEach(g => {
+    let n = db.words.filter(w => w.group === g.id).length;
+    html += `<button class="group ${selectedGroup === g.id ? "selected" : ""}" onclick="selectGroup('${g.id}','all')"><h3>${esc(g.name)}</h3><p>${esc(g.parts.join(" · "))}</p><div class="count">${n} từ</div></button>`;
+  });
+  el.innerHTML = html;
+  document.getElementById("totalStat").textContent = db.words.length;
+  document.getElementById("groupStat").textContent = db.groups.length;
+  document.getElementById("knownStat").textContent = db.words.filter(w => w.rating === true).length;
+
+  let pf = document.getElementById("partFilter");
+  if (pf) {
+    let parts = selectedGroup === "all"
+      ? [...new Set(db.groups.flatMap(g => g.parts))]
+      : (db.groups.find(g => g.id === selectedGroup)?.parts || []);
+    pf.innerHTML = '<option value="all">Tất cả Bài trong phạm vi</option>' + parts.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join("");
+    pf.value = selectedPart;
   }
-  if(!Array.isArray(db.streak.reviewedToday)) db.streak.reviewedToday=[];
-  const today=todayKey();
-  if(db.streak.reviewedDate!==today){
-    db.streak.reviewedDate=today;
-    db.streak.reviewedToday=[];
+}
+
+function selectGroup(g, p) {
+  selectedGroup = g;
+  selectedPart = p;
+  renderGroups();
+  if (view === "study") buildDeck();
+  if (view === "game") startGame();
+  if (view === "stats") renderStreakAndStats();
+  if (view === "manage") renderManage();
+}
+
+function selectPart(p) {
+  selectedPart = p;
+  renderGroups();
+  if (view === "study") buildDeck();
+  if (view === "game") startGame();
+  if (view === "stats") renderStreakAndStats();
+  if (view === "manage") renderManage();
+}
+
+function buildDeck() {
+  deck = groupWords();
+  cardIndex = 0;
+  flipped = false;
+  renderCard();
+}
+
+function renderCard() {
+  let subLabel = (selectedGroup === "all" ? "Toàn bộ từ vựng" : db.groups.find(g => g.id === selectedGroup)?.name) + " · " + (selectedPart === "all" ? "Tất cả Bài" : selectedPart);
+  document.getElementById("studySubtitle").textContent = subLabel;
+
+  let w = deck[cardIndex];
+  if (!w) {
+    document.getElementById("frontTerm").textContent = "Chưa có từ trong phạm vi này.";
+    document.getElementById("backContent").classList.add("hidden");
+    document.getElementById("tapHint").classList.remove("hidden");
+    document.getElementById("tapHint").textContent = "Vào mục ＋ Quản lý từ hoặc nạp bộ từ vựng để bắt đầu học.";
+    document.getElementById("studyCounter").textContent = "0 / 0";
+    document.getElementById("studyProgress").style.width = "0%";
+    document.getElementById("progressText").textContent = "0 / 0 từ đã đánh dấu đã thuộc";
+    return;
   }
-  if(db.streak.lastDate && db.streak.lastDate!==today){
-    const prev=new Date(db.streak.lastDate+"T00:00:00");
-    const curr=new Date(today+"T00:00:00");
-    const diffDays=Math.round((curr-prev)/86400000);
-    if(diffDays>1) db.streak.current=0;
+
+  document.getElementById("tapHint").textContent = "Nhấn vào thẻ để xem Pinyin, nghĩa, ghi chú và ví dụ";
+  document.getElementById("frontTerm").textContent = w.term;
+  const pyEl = document.getElementById("backPinyin");
+  pyEl.textContent = w.pinyin || "";
+  pyEl.classList.toggle("hidden", !w.pinyin);
+  document.getElementById("backMeaning").textContent = w.meaning;
+  document.getElementById("synonyms").innerHTML = "<b>Đồng nghĩa / Ghi chú:</b> " + (w.syn || "—").split(";").join(", ");
+  document.getElementById("antonyms").innerHTML = "<b>Trái nghĩa:</b> " + (w.ant || "—").split(";").join(", ");
+  document.getElementById("example").textContent = w.example ? "“" + w.example + "”" : "";
+  document.getElementById("backContent").classList.toggle("hidden", !flipped);
+  document.getElementById("tapHint").classList.toggle("hidden", flipped);
+  document.getElementById("studyCounter").textContent = (cardIndex + 1) + " / " + deck.length;
+  let known = deck.filter(x => x.rating === true).length;
+  document.getElementById("studyProgress").style.width = (deck.length ? known / deck.length * 100 : 0) + "%";
+  document.getElementById("progressText").textContent = known + " / " + deck.length + " từ đã đánh dấu đã thuộc";
+}
+
+function flipCard() { if (!deck.length) return; flipped = !flipped; renderCard(); }
+function nextCard() { if (!deck.length) return; cardIndex = (cardIndex + 1) % deck.length; flipped = false; renderCard(); }
+function prevCard() { if (!deck.length) return; cardIndex = (cardIndex - 1 + deck.length) % deck.length; flipped = false; renderCard(); }
+
+function todayKey() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
+function getStreakData() {
+  if (!db.streak) {
+    db.streak = { current: 0, best: 0, lastDate: null, reviewedDate: null, reviewedToday: [] };
+  }
+  if (!Array.isArray(db.streak.reviewedToday)) db.streak.reviewedToday = [];
+  const today = todayKey();
+  if (db.streak.reviewedDate !== today) {
+    db.streak.reviewedDate = today;
+    db.streak.reviewedToday = [];
+  }
+  if (db.streak.lastDate && db.streak.lastDate !== today) {
+    const prev = new Date(db.streak.lastDate + "T00:00:00");
+    const curr = new Date(today + "T00:00:00");
+    const diffDays = Math.round((curr - prev) / 86400000);
+    if (diffDays > 1) db.streak.current = 0;
   }
   return db.streak;
 }
 
-function checkDailyStreakCompletion(word){
-  if(!word) return;
-  const st=getStreakData();
-  if(!st.reviewedToday.includes(word.id)){
+function checkDailyStreakCompletion(word) {
+  if (!word) return;
+  const st = getStreakData();
+  if (!st.reviewedToday.includes(word.id)) {
     st.reviewedToday.push(word.id);
   }
-  const today=todayKey();
-  if(st.reviewedToday.length>=20 && st.lastDate!==today){
-    st.current=(st.lastDate ? st.current : 0)+1;
-    st.lastDate=today;
-    if(st.current>(st.best||0)) st.best=st.current;
+  const today = todayKey();
+  if (st.reviewedToday.length >= 20 && st.lastDate !== today) {
+    st.current = (st.lastDate ? st.current : 0) + 1;
+    st.lastDate = today;
+    if (st.current > (st.best || 0)) st.best = st.current;
   }
 }
 
-function renderStreakAndStats(){
-  const st=getStreakData();
-  const today=todayKey();
-  const doneToday=st.lastDate===today;
-  const countToday=st.reviewedToday.length;
+function renderStreakAndStats() {
+  const st = getStreakData();
+  const today = todayKey();
+  const doneToday = st.lastDate === today;
+  const countToday = st.reviewedToday.length;
 
-  const streakEl=document.getElementById("streakText");
-  const recEl=document.getElementById("streakRecord");
-  const statusEl=document.getElementById("streakStatus");
-  const goalEl=document.getElementById("partGoalText");
-  const pillEl=document.getElementById("statsDailyPill");
-  if(streakEl) streakEl.textContent=`🔥 Chuỗi: ${st.current} ngày`;
-  if(recEl) recEl.textContent=`Kỷ lục: ${st.best||0} ngày`;
-  if(statusEl){
-    statusEl.textContent=doneToday?"Đã giữ chuỗi hôm nay ✓":"Chưa điểm danh hôm nay";
-    statusEl.style.background=doneToday?"#edfaf4":"#eef2f8";
-    statusEl.style.color=doneToday?"#116b49":"#64718a";
+  const streakEl = document.getElementById("streakText");
+  const recEl = document.getElementById("streakRecord");
+  const statusEl = document.getElementById("streakStatus");
+  const goalEl = document.getElementById("partGoalText");
+  const pillEl = document.getElementById("statsDailyPill");
+  if (streakEl) streakEl.textContent = `🔥 Chuỗi: ${st.current} ngày`;
+  if (recEl) recEl.textContent = `Kỷ lục: ${st.best || 0} ngày`;
+  if (statusEl) {
+    statusEl.textContent = doneToday ? "Đã giữ chuỗi hôm nay ✓" : "Chưa điểm danh hôm nay";
+    statusEl.style.background = doneToday ? "#173b2d" : "";
+    statusEl.style.color = doneToday ? "#a5f0c8" : "";
   }
-  if(pillEl){
-    pillEl.textContent=`Hôm nay: ${countToday} / 20 thẻ`;
-  }
-  if(goalEl){
-    const remain=Math.max(0,20-countToday);
-    goalEl.textContent=doneToday
+  if (pillEl) pillEl.textContent = `Hôm nay: ${countToday} / 20 thẻ`;
+  if (goalEl) {
+    const remain = Math.max(0, 20 - countToday);
+    goalEl.textContent = doneToday
       ? `Đã hoàn thành điểm danh hôm nay (${countToday} flashcard).`
       : `Hôm nay: ${countToday} / 20 flashcard (còn ${remain} thẻ để điểm danh)`;
   }
 
-  const scopeItems=groupWords();
-  const totalScope=scopeItems.length;
-  const knownScope=scopeItems.filter(w=>w.rating===true).length;
-  const hardScope=scopeItems.filter(w=>w.rating===false).length;
-  const unseenScope=totalScope-knownScope-hardScope;
-  const knownPct=totalScope?Math.round(knownScope/totalScope*100):0;
-  const hardPct=totalScope?Math.round(hardScope/totalScope*100):0;
-  const unseenPct=totalScope?Math.max(0,100-knownPct-hardPct):0;
-  const dailyPct=Math.min(100,Math.round(countToday/20*100));
+  const scopeItems = groupWords();
+  const totalScope = scopeItems.length;
+  const knownScope = scopeItems.filter(w => w.rating === true).length;
+  const hardScope = scopeItems.filter(w => w.rating === false).length;
+  const unseenScope = totalScope - knownScope - hardScope;
+  const knownPct = totalScope ? Math.round(knownScope / totalScope * 100) : 0;
+  const hardPct = totalScope ? Math.round(hardScope / totalScope * 100) : 0;
+  const unseenPct = totalScope ? Math.max(0, 100 - knownPct - hardPct) : 0;
+  const dailyPct = Math.min(100, Math.round(countToday / 20 * 100));
 
-  // 4 thẻ KPI tổng quan
-  const kpiBox=document.getElementById("statsKpis");
-  if(kpiBox){
-    kpiBox.innerHTML=`
+  const kpiBox = document.getElementById("statsKpis");
+  if (kpiBox) {
+    kpiBox.innerHTML = `
       <div class="kpi-card">
         <div class="kpi-label">Tổng từ đang lọc</div>
         <div class="kpi-val" style="color:var(--blue)">${totalScope}</div>
-        <div class="kpi-sub">${selectedGroup==="all"?"Tất cả nhóm":esc(db.groups.find(g=>g.id===selectedGroup)?.name||"")}</div>
+        <div class="kpi-sub">${selectedGroup === "all" ? "Tất cả HSK" : esc(db.groups.find(g => g.id === selectedGroup)?.name || "")}</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Đã thuộc (✓)</div>
@@ -1025,15 +519,14 @@ function renderStreakAndStats(){
     `;
   }
 
-  // Biểu đồ tròn Donut
-  const donutBox=document.getElementById("donutStats");
-  if(donutBox){
-    const degKnown=totalScope?(knownScope/totalScope)*360:0;
-    const degHard=totalScope?((knownScope+hardScope)/totalScope)*360:0;
-    const donutBg=totalScope
+  const donutBox = document.getElementById("donutStats");
+  if (donutBox) {
+    const degKnown = totalScope ? (knownScope / totalScope) * 360 : 0;
+    const degHard = totalScope ? ((knownScope + hardScope) / totalScope) * 360 : 0;
+    const donutBg = totalScope
       ? `conic-gradient(var(--green) 0deg ${degKnown}deg, var(--red) ${degKnown}deg ${degHard}deg, var(--unseen) ${degHard}deg 360deg)`
       : `conic-gradient(var(--unseen) 0deg 360deg)`;
-    donutBox.innerHTML=`
+    donutBox.innerHTML = `
       <div class="donut-ring" style="background:${donutBg}">
         <div class="donut-hole">
           <b>${knownPct}%</b>
@@ -1041,42 +534,32 @@ function renderStreakAndStats(){
         </div>
       </div>
       <div class="legend-list">
-        <div class="legend-item">
-          <span class="legend-left"><span class="dot" style="background:var(--green)"></span>Đã thuộc</span>
-          <b>${knownScope} (${knownPct}%)</b>
-        </div>
-        <div class="legend-item">
-          <span class="legend-left"><span class="dot" style="background:var(--red)"></span>Chưa thuộc</span>
-          <b>${hardScope} (${hardPct}%)</b>
-        </div>
-        <div class="legend-item">
-          <span class="legend-left"><span class="dot" style="background:var(--unseen)"></span>Chưa học</span>
-          <b>${unseenScope} (${unseenPct}%)</b>
-        </div>
+        <div class="legend-item"><span class="legend-left"><span class="dot" style="background:var(--green)"></span>Đã thuộc</span><b>${knownScope} (${knownPct}%)</b></div>
+        <div class="legend-item"><span class="legend-left"><span class="dot" style="background:var(--red)"></span>Chưa thuộc</span><b>${hardScope} (${hardPct}%)</b></div>
+        <div class="legend-item"><span class="legend-left"><span class="dot" style="background:var(--unseen)"></span>Chưa học</span><b>${unseenScope} (${unseenPct}%)</b></div>
       </div>
     `;
   }
 
-  // Thống kê theo Nhóm & Part dạng lưới thẻ trực quan
-  const box=document.getElementById("breakdownStats");
-  if(box){
-    const groupsToShow=selectedGroup==="all"?db.groups:db.groups.filter(g=>g.id===selectedGroup);
-    const tiles=[];
-    groupsToShow.forEach(g=>{
-      const partsToShow=selectedPart==="all"?g.parts:g.parts.filter(p=>p===selectedPart);
-      partsToShow.forEach(p=>{
-        const items=db.words.filter(w=>w.group===g.id && w.part===p).filter(w=>{
-          if(selectedStatus==="unlearned") return w.rating!==true;
-          if(selectedStatus==="hard") return w.rating===false;
-          if(selectedStatus==="known") return w.rating===true;
+  const box = document.getElementById("breakdownStats");
+  if (box) {
+    const groupsToShow = selectedGroup === "all" ? db.groups : db.groups.filter(g => g.id === selectedGroup);
+    const tiles = [];
+    groupsToShow.forEach(g => {
+      const partsToShow = selectedPart === "all" ? g.parts : g.parts.filter(p => p === selectedPart);
+      partsToShow.forEach(p => {
+        const items = db.words.filter(w => w.group === g.id && w.part === p).filter(w => {
+          if (selectedStatus === "unlearned") return w.rating !== true;
+          if (selectedStatus === "hard") return w.rating === false;
+          if (selectedStatus === "known") return w.rating === true;
           return true;
         });
-        if(!items.length) return;
-        const known=items.filter(w=>w.rating===true).length;
-        const hard=items.filter(w=>w.rating===false).length;
-        const pctKnown=Math.round(known/items.length*100);
-        const pctHard=Math.round(hard/items.length*100);
-        const pctUnseen=Math.max(0,100-pctKnown-pctHard);
+        if (!items.length) return;
+        const known = items.filter(w => w.rating === true).length;
+        const hard = items.filter(w => w.rating === false).length;
+        const pctKnown = Math.round(known / items.length * 100);
+        const pctHard = Math.round(hard / items.length * 100);
+        const pctUnseen = Math.max(0, 100 - pctKnown - pctHard);
         tiles.push(`
           <div class="part-tile">
             <div class="part-tile-top">
@@ -1096,31 +579,30 @@ function renderStreakAndStats(){
         `);
       });
     });
-    box.innerHTML=tiles.length?tiles.join(""):'<p class="muted">Không có dữ liệu phù hợp với bộ lọc hiện tại.</p>';
+    box.innerHTML = tiles.length ? tiles.join("") : '<p class="muted">Chưa có dữ liệu từ vựng trong phạm vi hiện tại.</p>';
   }
 
-  // Top từ hay sai nhất dạng thẻ xếp hạng có thanh mức độ
-  const weakBox=document.getElementById("weakestList");
-  if(weakBox){
-    const ranked=db.words
-      .filter(w=>(w.wrongCount||0)>0)
-      .sort((a,b)=>(b.wrongCount||0)-(a.wrongCount||0))
-      .slice(0,8);
-    if(!ranked.length){
-      weakBox.innerHTML='<p class="muted">✨ Chưa có từ nào bị sai trong game. Hãy luyện game để theo dõi từ khó.</p>';
-    }else{
-      const maxWrong=Math.max(...ranked.map(w=>w.wrongCount||1),1);
-      weakBox.innerHTML=ranked.map((w,idx)=>{
-        const pct=Math.round((w.wrongCount||0)/maxWrong*100);
+  const weakBox = document.getElementById("weakestList");
+  if (weakBox) {
+    const ranked = db.words
+      .filter(w => (w.wrongCount || 0) > 0)
+      .sort((a, b) => (b.wrongCount || 0) - (a.wrongCount || 0))
+      .slice(0, 8);
+    if (!ranked.length) {
+      weakBox.innerHTML = '<p class="muted">✨ Chưa có từ nào bị sai trong game. Hãy luyện game để theo dõi từ khó.</p>';
+    } else {
+      const maxWrong = Math.max(...ranked.map(w => w.wrongCount || 1), 1);
+      weakBox.innerHTML = ranked.map((w, idx) => {
+        const pct = Math.round((w.wrongCount || 0) / maxWrong * 100);
         return `
         <div class="part-tile" style="display:flex;gap:11px;align-items:flex-start">
-          <div class="rank-badge ${idx<3?"top":""}">#${idx+1}</div>
+          <div class="rank-badge ${idx < 3 ? "top" : ""}">#${idx + 1}</div>
           <div style="flex:1;min-width:0">
             <div style="display:flex;justify-content:space-between;gap:8px;align-items:center">
-              <b style="font-size:14px">${esc(w.term)}</b>
-              <span class="pill" style="background:#fff0f0;color:var(--red)">Sai ${w.wrongCount} lần</span>
+              <b style="font-size:14px">${esc(w.term)} ${w.pinyin ? `<span class="muted">(${esc(w.pinyin)})</span>` : ""}</b>
+              <span class="pill" style="background:#422629;color:var(--red)">Sai ${w.wrongCount} lần</span>
             </div>
-            <small style="display:block;color:var(--muted);margin-top:2px">${esc(w.meaning)} · ${esc(db.groups.find(g=>g.id===w.group)?.name||"")} (${esc(w.part)})</small>
+            <small style="display:block;color:var(--muted);margin-top:2px">${esc(w.meaning)} · ${esc(db.groups.find(g => g.id === w.group)?.name || "")} (${esc(w.part)})</small>
             <div class="weak-bar"><span style="width:${pct}%"></span></div>
           </div>
         </div>`;
@@ -1129,12 +611,12 @@ function renderStreakAndStats(){
   }
 }
 
-function practiceWeakestWords(){
-  const ranked=db.words
-    .filter(w=>(w.wrongCount||0)>0)
-    .sort((a,b)=>(b.wrongCount||0)-(a.wrongCount||0))
-    .slice(0,10);
-  if(!ranked.length){
+function practiceWeakestWords() {
+  const ranked = db.words
+    .filter(w => (w.wrongCount || 0) > 0)
+    .sort((a, b) => (b.wrongCount || 0) - (a.wrongCount || 0))
+    .slice(0, 10);
+  if (!ranked.length) {
     alert("Chưa có từ sai nào để ôn nhanh.");
     return;
   }
@@ -1142,213 +624,194 @@ function practiceWeakestWords(){
   startGame(ranked);
 }
 
-function rateCard(v){
-  if(!deck.length)return;
-  let w=deck[cardIndex];
-  let ref=db.words.find(x=>x.id===w.id);
-  ref.rating=v;
+function rateCard(v) {
+  if (!deck.length) return;
+  let w = deck[cardIndex];
+  let ref = db.words.find(x => x.id === w.id);
+  ref.rating = v;
   checkDailyStreakCompletion(ref);
   save();
   renderGroups();
   nextCard();
   renderStreakAndStats();
 }
-function shuffleCards(){deck.sort(()=>Math.random()-.5);cardIndex=0;flipped=false;renderCard()}
-function resetRatings(){if(!confirm("Xóa trạng thái đã thuộc/chưa thuộc của các từ trong phạm vi này?"))return;groupWords().forEach(w=>{let x=db.words.find(z=>z.id===w.id);x.rating=null});save();buildDeck();renderGroups();renderStreakAndStats();}
-const descriptions={
-  match:"Ghép thuật ngữ tiếng Anh với nghĩa tiếng Việt.",
-  guess:"Đọc định nghĩa tiếng Anh và chọn thuật ngữ phù hợp.",
-  fill:"Điền trọn cụm thuật ngữ còn thiếu vào câu tiếng Anh.",
-  prep:"Điền đúng giới từ pháp lý vào chỗ trống (tự dùng Nhóm 5 nếu phạm vi hiện tại chưa có thẻ giới từ).",
-  legal:"Đọc tình huống pháp lý ngắn và chọn thuật ngữ chính xác.",
-  envi:"Dịch thuật ngữ tiếng Anh sang tiếng Việt.",
-  vien:"Dịch nghĩa tiếng Việt sang thuật ngữ tiếng Anh."
+
+function shuffleCards() { deck.sort(() => Math.random() - .5); cardIndex = 0; flipped = false; renderCard(); }
+function resetRatings() {
+  if (!confirm("Xóa trạng thái đã thuộc/chưa thuộc của các từ trong phạm vi này?")) return;
+  groupWords().forEach(w => { let x = db.words.find(z => z.id === w.id); x.rating = null; });
+  save(); buildDeck(); renderGroups(); renderStreakAndStats();
+}
+
+const descriptions = {
+  match: "Ghép chữ Hán với nghĩa tiếng Việt.",
+  pinyin: "Nhìn chữ Hán và chọn phiên âm Pinyin chính xác.",
+  guess: "Đọc gợi ý / Pinyin / nghĩa để đoán đúng chữ Hán.",
+  fill: "Điền từ tiếng Trung còn thiếu vào câu ví dụ.",
+  context: "Đọc ngữ cảnh / giải thích và chọn chữ Hán phù hợp.",
+  zhvi: "Nhìn chữ Hán và gõ nghĩa tiếng Việt.",
+  vizh: "Nhìn nghĩa tiếng Việt và gõ chữ Hán hoặc Pinyin."
 };
-function chooseMode(m,btn){mode=m;document.querySelectorAll(".modebar button").forEach(b=>b.classList.toggle("active",b.dataset.mode===m));startGame()}
-function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
-function pickSmartWords(pool,count){
-  // Ưu tiên từ đánh dấu chưa thuộc (false) -> chưa học (null) -> đã thuộc (true)
-  const hard=shuffle(pool.filter(w=>w.rating===false));
-  const unseen=shuffle(pool.filter(w=>w.rating===null));
-  const known=shuffle(pool.filter(w=>w.rating===true));
-  return [...hard,...unseen,...known].slice(0,count);
+
+function chooseMode(m) {
+  mode = m;
+  document.querySelectorAll(".modebar button").forEach(b => b.classList.toggle("active", b.dataset.mode === m));
+  startGame();
 }
 
-function hideFullPhraseInExample(w){
-  if(w.fullPrompt) return w.fullPrompt;
-  const ex=w.example||"The parties must consider the ________.";
-  const raw=w.term
-    .replace(/\([^)]*one's[^)]*\)/gi,"ONE_S")
-    .replace(/\([^)]*\)/g," ")
-    .replace(/\.\.\./g," ")
-    .trim();
-  const candidates=raw.split("/").map(s=>s.trim()).filter(Boolean).sort((a,b)=>b.length-a.length);
+function shuffle(a) { return [...a].sort(() => Math.random() - .5); }
 
-  for(const cand of candidates){
-    const words=cand.split(/\s+/).filter(Boolean);
-    if(!words.length) continue;
-    const parts=words.map((tok,idx)=>{
-      if(tok==="ONE_S"||/^one's$/i.test(tok)){
-        return "(?:the\\s+\\w+(?:'s)?|\\w+(?:'s)?|one's|their|its|his|her)";
-      }
-      const escTok=tok.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
-      return idx===0 ? escTok+"(?:s|es|ed|ing)?" : escTok;
-    });
-    const re=new RegExp("\\b"+parts.join("\\s+")+"\\b","i");
-    if(re.test(ex)) return ex.replace(re,"________");
-  }
-
-  for(const cand of candidates){
-    const words=cand.replace(/ONE_S/g,"").trim().split(/\s+/).filter(t=>t.length>=4);
-    for(const tok of words.sort((a,b)=>b.length-a.length)){
-      const re=new RegExp("\\b"+tok.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?:s|es|ed|ing)?\\b","i");
-      if(re.test(ex)) return ex.replace(re,"________");
-    }
-  }
-
-  return ex+" (Which term is being tested?)";
+function pickSmartWords(pool, count) {
+  const hard = shuffle(pool.filter(w => w.rating === false));
+  const unseen = shuffle(pool.filter(w => w.rating === null));
+  const known = shuffle(pool.filter(w => w.rating === true));
+  return [...hard, ...unseen, ...known].slice(0, count);
 }
 
-function startGame(customWords=null){
-  let pool=groupWords();
-  if(mode==="prep"){
-    const prepPool=pool.filter(w=>w.prep);
-    pool=prepPool.length?prepPool:db.words.filter(w=>w.prep);
+function hideFullPhraseInExample(w) {
+  const ex = w.example || "请用 ______ 造一个句子。";
+  const clean = w.term.replace(/\([^)]*\)/g, "").trim();
+  if (clean && ex.includes(clean)) {
+    return ex.split(clean).join(" ______ ");
   }
-  const distractorPool=pool.length>=4?pool:(mode==="prep"?db.words.filter(w=>w.prep):db.words);
-  const requested=Number(document.getElementById("questionCount").value);
-  const words=customWords?shuffle(customWords):pickSmartWords(pool,Math.min(requested,pool.length));
+  return ex + " (Chọn từ điền vào ngữ cảnh này)";
+}
 
-  wrongWords=[];
-  gameQuestions=words.map(w=>makeQuestion(w,distractorPool));
-  gameIndex=0;
-  gameScore=0;
-  gameAnswered=false;
-  gameDone=false;
+function startGame(customWords = null) {
+  let pool = groupWords();
+  if (mode === "pinyin") {
+    const pyPool = pool.filter(w => w.pinyin && w.pinyin.trim());
+    pool = pyPool.length ? pyPool : db.words.filter(w => w.pinyin && w.pinyin.trim());
+  }
+  const distractorPool = pool.length >= 4 ? pool : (mode === "pinyin" ? db.words.filter(w => w.pinyin) : db.words);
+  const requested = Number(document.getElementById("questionCount").value);
+  const words = customWords ? shuffle(customWords) : pickSmartWords(pool, Math.min(requested, pool.length));
 
-  document.getElementById("gameModeDesc").textContent=descriptions[mode];
+  wrongWords = [];
+  gameQuestions = words.map(w => makeQuestion(w, distractorPool));
+  gameIndex = 0;
+  gameScore = 0;
+  gameAnswered = false;
+  gameDone = false;
+
+  document.getElementById("gameModeDesc").textContent = descriptions[mode];
   renderGame();
 }
 
-function makeQuestion(w,pool){
-  let distractors=shuffle(pool.filter(x=>x.id!==w.id&&x.term.toLowerCase()!==w.term.toLowerCase())).slice(0,3);
-  let options=shuffle([w,...distractors]);
-  let answer=options.findIndex(x=>x.id===w.id);
+function makeQuestion(w, pool) {
+  let distractors = shuffle(pool.filter(x => x.id !== w.id && x.term.toLowerCase() !== w.term.toLowerCase())).slice(0, 3);
+  let options = shuffle([w, ...distractors]);
+  let answer = options.findIndex(x => x.id === w.id);
 
-  if(mode==="envi"){
+  if (mode === "zhvi") {
     return {
-      word:w,
-      type:"text",
-      prompt:w.term,
-      correct:w.meaning,
-      syn:w.syn||"",
-      explain:w.term+" = "+w.meaning
+      word: w,
+      type: "text",
+      prompt: w.term + (w.pinyin ? `  [${w.pinyin}]` : ""),
+      correct: w.meaning,
+      pinyin: w.pinyin || "",
+      syn: w.syn || "",
+      explain: `${w.term} (${w.pinyin || "—"}) = ${w.meaning}`
     };
   }
 
-  if(mode==="vien"){
+  if (mode === "vizh") {
     return {
-      word:w,
-      type:"text",
-      prompt:w.meaning,
-      correct:w.term,
-      syn:w.syn||"",
-      explain:w.meaning+" = "+w.term
+      word: w,
+      type: "text",
+      prompt: w.meaning,
+      correct: w.term,
+      pinyin: w.pinyin || "",
+      syn: w.syn || "",
+      explain: `${w.meaning} = ${w.term}` + (w.pinyin ? ` (${w.pinyin})` : "")
     };
   }
 
-  if(mode==="match"){
-    let matchOptions=shuffle([w,...distractors]);
+  if (mode === "match") {
     return {
-      word:w,
-      prompt:w.term,
-      options:matchOptions.map(x=>x.meaning),
-      answer:matchOptions.findIndex(x=>x.id===w.id),
-      explain:w.term+" = "+w.meaning
-    };
-  }
-
-  if(mode==="guess"){
-    return {
-      word:w,
-      prompt:w.definition||("Which term means: "+w.meaning+"?"),
-      options:options.map(x=>x.term),
+      word: w,
+      prompt: w.term,
+      options: options.map(x => x.meaning),
       answer,
-      explain:w.term+" — "+w.meaning
+      explain: `${w.term}` + (w.pinyin ? ` (${w.pinyin})` : "") + ` = ${w.meaning}`
     };
   }
 
-  if(mode==="prep"){
-    const allPreps=[...new Set(db.words.filter(x=>x.prep&&x.prep!==w.prep).map(x=>x.prep))];
-    const prepDistractors=shuffle(allPreps).slice(0,3);
-    const prepOptions=shuffle([w.prep,...prepDistractors]);
+  if (mode === "pinyin") {
     return {
-      word:w,
-      prompt:w.prepPrompt||hideFullPhraseInExample(w),
-      options:prepOptions,
-      answer:prepOptions.indexOf(w.prep),
-      explain:w.term+" — "+w.meaning
-    };
-  }
-
-  if(mode==="fill"){
-    return {
-      word:w,
-      prompt:hideFullPhraseInExample(w),
-      options:options.map(x=>x.term),
+      word: w,
+      prompt: w.term,
+      options: options.map(x => x.pinyin || "—"),
       answer,
-      explain:w.term+" — "+w.meaning
+      explain: `${w.term} = ${w.pinyin || "—"} (${w.meaning})`
+    };
+  }
+
+  if (mode === "guess") {
+    return {
+      word: w,
+      prompt: (w.pinyin ? `[${w.pinyin}] — ` : "") + w.meaning + (w.definition ? `\n(${w.definition})` : ""),
+      options: options.map(x => x.term),
+      answer,
+      explain: `${w.term} (${w.pinyin || "—"}) — ${w.meaning}`
+    };
+  }
+
+  if (mode === "fill") {
+    return {
+      word: w,
+      prompt: hideFullPhraseInExample(w),
+      options: options.map(x => x.term + (x.pinyin ? ` (${x.pinyin})` : "")),
+      answer,
+      explain: `${w.term} (${w.pinyin || "—"}) — ${w.meaning}`
     };
   }
 
   return {
-    word:w,
-    prompt:w.definition||("In a legal context, which term means “"+w.meaning+"”?"),
-    options:options.map(x=>x.term),
+    word: w,
+    prompt: w.definition || (`Từ nào mang nghĩa “${w.meaning}”?`),
+    options: options.map(x => x.term),
     answer,
-    explain:w.term+" — "+w.meaning
+    explain: `${w.term} (${w.pinyin || "—"}) — ${w.meaning}`
   };
 }
 
-function recordWrong(word){
-  if(!word) return;
-  if(!wrongWords.some(x=>x.id===word.id)) wrongWords.push(word);
-  // Tự động đánh dấu từ sai thành "Chưa thuộc" nếu chưa từng thuộc
-  const ref=db.words.find(x=>x.id===word.id);
-  if(ref){
-    ref.wrongCount=(ref.wrongCount||0)+1;
-    if(ref.rating===null) ref.rating=false;
+function recordWrong(word) {
+  if (!word) return;
+  if (!wrongWords.some(x => x.id === word.id)) wrongWords.push(word);
+  const ref = db.words.find(x => x.id === word.id);
+  if (ref) {
+    ref.wrongCount = (ref.wrongCount || 0) + 1;
+    if (ref.rating === null) ref.rating = false;
     save();
     renderGroups();
     renderStreakAndStats();
   }
 }
 
-function reviewWrongWords(){
-  if(!wrongWords.length) return;
+function reviewWrongWords() {
+  if (!wrongWords.length) return;
   startGame([...wrongWords]);
 }
 
-function renderGame(){
-  let area=document.getElementById("gameArea");
+function renderGame() {
+  let area = document.getElementById("gameArea");
+  document.getElementById("gameScore").textContent = gameScore + " / " + (gameQuestions.length * 10);
 
-  document.getElementById("gameScore").textContent=
-    gameScore+" / "+(gameQuestions.length*10);
-
-  if(!gameQuestions.length){
-    area.innerHTML='<p class="muted">Không có từ phù hợp với bộ lọc hiện tại. Hãy đổi bộ lọc Mức độ/Part hoặc thêm từ mới.</p>';
+  if (!gameQuestions.length) {
+    area.innerHTML = '<p class="muted">Chưa có từ phù hợp với bộ lọc hiện tại. Hãy thêm từ vựng ở mục ＋ Quản lý từ hoặc đổi bộ lọc.</p>';
     return;
   }
 
-  if(gameDone){
-    const wrongBtn=wrongWords.length
+  if (gameDone) {
+    const wrongBtn = wrongWords.length
       ? `<button class="danger" style="margin-left:8px" onclick="reviewWrongWords()">↻ Ôn lại ${wrongWords.length} từ vừa sai</button>`
       : "";
-    area.innerHTML=`
+    area.innerHTML = `
       <div class="quiz-question" style="text-align:center">
         <div style="font-size:38px">🏆</div>
-        <h2 style="margin:4px">${gameScore} / ${gameQuestions.length*10}</h2>
-        <p class="muted">${wrongWords.length?`Bạn làm sai ${wrongWords.length} từ trong lượt này.`:"Xuất sắc! Bạn trả lời đúng toàn bộ lượt chơi."}</p>
+        <h2 style="margin:4px">${gameScore} / ${gameQuestions.length * 10}</h2>
+        <p class="muted">${wrongWords.length ? `Bạn làm sai ${wrongWords.length} từ trong lượt này.` : "Xuất sắc! Bạn trả lời đúng toàn bộ lượt chơi."}</p>
         <div style="margin-top:12px">
           <button onclick="startGame()">Chơi lượt mới</button>${wrongBtn}
         </div>
@@ -1356,33 +819,28 @@ function renderGame(){
     return;
   }
 
-  let q=gameQuestions[gameIndex];
-
-  let content = q.type==="text"
+  let q = gameQuestions[gameIndex];
+  let content = q.type === "text"
     ? `
       <input id="textAnswer"
-        placeholder="Nhập câu trả lời của bạn (không cần gõ loại từ trong ngoặc)..."
+        placeholder="${mode === "vizh" ? "Nhập chữ Hán hoặc Pinyin..." : "Nhập nghĩa tiếng Việt..."}"
         autocomplete="off"
         onkeydown="if(event.key==='Enter')submitTextAnswer()">
       <button style="margin-top:12px" onclick="submitTextAnswer()">Kiểm tra</button>
     `
     : `
       <div class="answers">
-        ${q.options.map((o,i)=>`
+        ${q.options.map((o, i) => `
           <button class="answer" id="ans${i}" onclick="answerGame(${i})">
-            ${String.fromCharCode(65+i)}. ${esc(o)}
+            ${String.fromCharCode(65 + i)}. ${esc(o)}
           </button>
         `).join("")}
       </div>
     `;
 
-  area.innerHTML=`
-    <div class="sub" style="margin-top:18px">
-      Câu ${gameIndex+1} / ${gameQuestions.length}
-    </div>
-    <div class="progress">
-      <span style="width:${gameIndex/gameQuestions.length*100}%"></span>
-    </div>
+  area.innerHTML = `
+    <div class="sub" style="margin-top:18px">Câu ${gameIndex + 1} / ${gameQuestions.length}</div>
+    <div class="progress"><span style="width:${gameIndex / gameQuestions.length * 100}%"></span></div>
     <div class="quiz-question">${esc(q.prompt)}</div>
     ${content}
     <div id="feedback"></div>
@@ -1390,420 +848,358 @@ function renderGame(){
       <button id="nextGame" disabled onclick="advanceGame()">Câu tiếp theo →</button>
     </div>`;
 
-  if(q.type==="text"){
-    const inp=document.getElementById("textAnswer");
-    if(inp) inp.focus();
+  if (q.type === "text") {
+    const inp = document.getElementById("textAnswer");
+    if (inp) inp.focus();
   }
 }
 
-function answerGame(i){
-  if(gameAnswered)return;
-  gameAnswered=true;
-  let q=gameQuestions[gameIndex];
-  let good=i===q.answer;
-  if(good) gameScore+=10;
+function answerGame(i) {
+  if (gameAnswered) return;
+  gameAnswered = true;
+  let q = gameQuestions[gameIndex];
+  let good = i === q.answer;
+  if (good) gameScore += 10;
   else recordWrong(q.word);
 
-  q.options.forEach((_,j)=>{
-    let b=document.getElementById("ans"+j);
-    b.disabled=true;
-    if(j===q.answer)b.classList.add("correct");
-    else if(j===i)b.classList.add("wrong");
+  q.options.forEach((_, j) => {
+    let b = document.getElementById("ans" + j);
+    b.disabled = true;
+    if (j === q.answer) b.classList.add("correct");
+    else if (j === i) b.classList.add("wrong");
   });
-  let f=document.getElementById("feedback");
-  f.className="feedback "+(good?"good":"bad");
-  f.innerHTML=(good?"✓ Chính xác! +10 điểm":"✕ Chưa chính xác.")+"<br>"+esc(q.explain);
-  document.getElementById("nextGame").disabled=false;
-  document.getElementById("gameScore").textContent=gameScore+" / "+(gameQuestions.length*10);
+  let f = document.getElementById("feedback");
+  f.className = "feedback " + (good ? "good" : "bad");
+  f.innerHTML = (good ? "✓ Chính xác! +10 điểm" : "✕ Chưa chính xác.") + "<br>" + esc(q.explain);
+  document.getElementById("nextGame").disabled = false;
+  document.getElementById("gameScore").textContent = gameScore + " / " + (gameQuestions.length * 10);
 }
 
-function normalizeText(s){
-  return String(s||"")
+function stripPinyinTones(s) {
+  return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ü/gi, "v").replace(/\s+/g, "");
+}
+
+function normalizeText(s) {
+  return String(s || "")
     .toLowerCase()
-    .replace(/\([^)]*\)/g," ")      // bỏ phần trong ngoặc như (np), (n), (L/C)
-    .replace(/[-–—]/g," ")          // chuẩn hóa gạch nối
-    .replace(/[.,:;!?'"“”‘’]/g," ") // bỏ dấu câu
-    .replace(/\s+/g," ")
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/[-–—]/g, " ")
+    .replace(/[.,:;!?'"“”‘’。，、；：？！（）]/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
 }
 
-function submitTextAnswer(){
-  if(gameAnswered) return;
+function submitTextAnswer() {
+  if (gameAnswered) return;
+  const input = document.getElementById("textAnswer");
+  if (!input) return;
 
-  const input=document.getElementById("textAnswer");
-  if(!input) return;
+  const rawUser = input.value.trim();
+  const userNorm = normalizeText(rawUser);
+  const q = gameQuestions[gameIndex];
 
-  const rawUser=input.value.trim();
-  const userNorm=normalizeText(rawUser);
-  const q=gameQuestions[gameIndex];
-
-  if(!userNorm){
+  if (!userNorm) {
     alert("Hãy nhập câu trả lời trước khi kiểm tra.");
     return;
   }
 
-  gameAnswered=true;
+  gameAnswered = true;
+  const rawCandidates = [...q.correct.split(/[;,/]/), ...(mode === "vizh" && q.pinyin ? [q.pinyin] : [])];
+  const accepted = rawCandidates.map(x => normalizeText(x)).filter(Boolean);
 
-  // Tách các phương án đáp án chuẩn + đồng nghĩa (nếu chế độ vien)
-  const rawCandidates=[
-    ...q.correct.split(/[;,/]/),
-    ...(mode==="vien" && q.syn ? q.syn.split(/[;,]/) : [])
-  ];
-
-  const accepted=rawCandidates
-    .map(x=>normalizeText(x))
-    .filter(x=>x.length>=2);
-
-  // Khớp chính xác sau chuẩn hóa, hoặc với nghĩa tiếng Việt dài thì chấp nhận khớp cụm chính (>= 60% độ dài)
-  const good=accepted.some(ans=>{
-    if(ans===userNorm) return true;
-    if(mode==="envi" && userNorm.length>=6 && (ans.includes(userNorm)||userNorm.includes(ans))) return true;
+  let good = accepted.some(ans => {
+    if (ans === userNorm) return true;
+    if (mode === "zhvi" && userNorm.length >= 3 && (ans.includes(userNorm) || userNorm.includes(ans))) return true;
     return false;
   });
 
-  if(good) gameScore+=10;
+  if (!good && mode === "vizh" && q.pinyin) {
+    const pyNoTone = stripPinyinTones(normalizeText(q.pinyin));
+    const userNoTone = stripPinyinTones(userNorm);
+    if (pyNoTone && pyNoTone === userNoTone) good = true;
+  }
+
+  if (good) gameScore += 10;
   else recordWrong(q.word);
 
-  input.disabled=true;
+  input.disabled = true;
+  const feedback = document.getElementById("feedback");
+  feedback.className = "feedback " + (good ? "good" : "bad");
+  feedback.innerHTML =
+    (good ? "✓ Chính xác! +10 điểm" : "✕ Chưa chính xác.")
+    + "<br>Đáp án chuẩn: <b>" + esc(q.correct) + "</b>"
+    + (q.pinyin ? ` <span class="muted">(${esc(q.pinyin)})</span>` : "");
 
-  const feedback=document.getElementById("feedback");
-  feedback.className="feedback "+(good?"good":"bad");
-  feedback.innerHTML=
-    (good?"✓ Chính xác! +10 điểm":"✕ Chưa chính xác.")
-    +"<br>Đáp án chuẩn: <b>"+esc(q.correct)+"</b>"
-    +(q.syn?`<br><small>Đồng nghĩa: ${esc(q.syn)}</small>`:"");
-
-  document.getElementById("nextGame").disabled=false;
-  document.getElementById("gameScore").textContent=
-    gameScore+" / "+(gameQuestions.length*10);
+  document.getElementById("nextGame").disabled = false;
+  document.getElementById("gameScore").textContent = gameScore + " / " + (gameQuestions.length * 10);
 }
-function advanceGame(){if(gameIndex===gameQuestions.length-1){gameDone=true;renderGame()}else{gameIndex++;gameAnswered=false;renderGame()}}
-function createGroup(){let name=document.getElementById("newGroupName").value.trim(),parts=document.getElementById("newParts").value.split(/[;,]/).map(x=>x.trim()).filter(Boolean);if(!name){alert("Hãy nhập tên nhóm.");return}if(!parts.length){alert("Hãy nhập ít nhất một Part.");return}let id="g"+Date.now();db.groups.push({id,name,parts});save();document.getElementById("newGroupName").value="";document.getElementById("newParts").value="";selectedGroup=id;selectedPart="all";refreshAll();alert("Đã tạo "+name+". Bạn có thể thêm từ ở biểu mẫu bên dưới.");}
-function addWord(){let group=document.getElementById("entryGroup").value,part=document.getElementById("entryPart").value.trim(),term=document.getElementById("entryTerm").value.trim(),meaning=document.getElementById("entryMeaning").value.trim();if(!group||!term||!meaning){alert("Cần chọn nhóm và nhập từ tiếng Anh cùng nghĩa tiếng Việt.");return}let g=db.groups.find(x=>x.id===group);if(part&&!g.parts.includes(part)){g.parts.push(part)}db.words.push({id:"w_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),group,part:part||g.parts[0],term,meaning,syn:document.getElementById("entrySyn").value.trim(),ant:document.getElementById("entryAnt").value.trim(),example:document.getElementById("entryExample").value.trim(),definition:document.getElementById("entryDefinition").value.trim(),rating:null});save();["entryTerm","entryMeaning","entrySyn","entryAnt","entryExample","entryDefinition"].forEach(id=>document.getElementById(id).value="");refreshAll();alert("Đã lưu từ vựng.");}
-function renderManage(){let sel=document.getElementById("entryGroup");sel.innerHTML=db.groups.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join("");let words=groupWords();document.getElementById("wordList").innerHTML=words.length?words.map(w=>`<div class="wordrow"><div><b>${esc(w.term)}</b><small>${esc(w.part)} · ${esc(w.meaning)}</small></div><span class="pill">${esc(db.groups.find(g=>g.id===w.group)?.name||"")}</span></div>`).join(""):'<p class="muted">Chưa có từ trong phạm vi này.</p>';}
-function refreshAll(){renderGroups();buildDeck();renderManage();renderStreakAndStats();if(view==="game")startGame();}
-function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="legal-english-vocabulary.json";a.click();URL.revokeObjectURL(a.href)}
-function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.groups)||!Array.isArray(x.words))throw Error();db=x;save();selectedGroup="all";selectedPart="all";refreshAll();alert("Đã nhập dữ liệu.");}catch(err){alert("File JSON không đúng định dạng.");}};r.readAsText(f);e.target.value=""}
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-document.addEventListener("keydown",e=>{if(view==="study"&&e.code==="Space"&&document.activeElement.tagName!=="INPUT"){e.preventDefault();flipCard()}});
 
-const translationBank=[
-  {
-    id:"tr1",dir:"en-vi",topic:"CISG · Modal Shall",
-    source:"The seller shall deliver the goods in conformity with the quantity, quality, and description required by the contract.",
-    reference:"Người bán phải (có nghĩa vụ) giao hàng hóa phù hợp với số lượng, chất lượng và mô tả theo yêu cầu của hợp đồng.",
-    trapNote:"Trong hợp đồng và CISG, 'shall' diễn đạt nghĩa vụ bắt buộc ('phải / có nghĩa vụ'), không dịch là 'sẽ'. Cụm 'in conformity with' dịch là 'phù hợp với'.",
-    checks:[
-      {label:"Modal 'shall' → phải / có nghĩa vụ",accept:["phải","có nghĩa vụ","bắt buộc"],warn:["sẽ"],warnMsg:"Bạn đang dùng từ 'sẽ' — với modal 'shall' trong hợp đồng, cần dịch là 'phải' hoặc 'có nghĩa vụ'."},
-      {label:"Cụm 'in conformity with' → phù hợp với",accept:["phù hợp với","tuân thủ","đúng với"]},
-      {label:"Thuật ngữ số lượng, chất lượng, mô tả",accept:["số lượng"]}
-    ]
-  },
-  {
-    id:"tr2",dir:"en-vi",topic:"CISG · Only if & Avoidance",
-    source:"The buyer may declare the contract avoided only if the seller's failure to perform amounts to a fundamental breach.",
-    reference:"Bên mua có quyền (có thể) tuyên bố hủy bỏ hợp đồng chỉ khi việc không thực hiện nghĩa vụ của bên bán cấu thành một vi phạm cơ bản.",
-    trapNote:"'May' diễn đạt quyền/sự tùy nghi ('có quyền / có thể'). 'Only if' ('chỉ khi') nhấn mạnh điều kiện bắt buộc để được tuyên bố hủy bỏ hợp đồng ('declare the contract avoided').",
-    checks:[
-      {label:"Modal 'may' → có quyền / có thể",accept:["có quyền","có thể"]},
-      {label:"Cụm điều kiện 'only if' → chỉ khi",accept:["chỉ khi"]},
-      {label:"'declare the contract avoided' → tuyên bố hủy bỏ hợp đồng",accept:["tuyên bố hủy","hủy bỏ hợp đồng","hủy hợp đồng"]},
-      {label:"Thuật ngữ 'fundamental breach' → vi phạm cơ bản",accept:["vi phạm cơ bản"]}
-    ]
-  },
-  {
-    id:"tr3",dir:"en-vi",topic:"CISG · Must & Reasonable Time",
-    source:"The buyer must give notice to the seller specifying the nature of the lack of conformity within a reasonable time after discovery.",
-    reference:"Bên mua bắt buộc phải thông báo cho bên bán, nêu rõ bản chất của sự không phù hợp trong một thời hạn hợp lý kể từ khi phát hiện.",
-    trapNote:"'Must' chỉ thủ tục/thời hạn bắt buộc theo Điều 39 CISG. 'Within a reasonable time' phải dịch rõ là 'trong (một) thời hạn/thời gian hợp lý', tránh dịch chung chung thành 'nhanh chóng'.",
-    checks:[
-      {label:"Modal 'must' → phải / bắt buộc",accept:["phải","bắt buộc"]},
-      {label:"'lack of conformity' → sự không phù hợp",accept:["không phù hợp"]},
-      {label:"'within a reasonable time' → trong thời hạn hợp lý",accept:["thời hạn hợp lý","thời gian hợp lý"]}
-    ]
-  },
-  {
-    id:"tr4",dir:"en-vi",topic:"CISG Art. 79 · To the extent that",
-    source:"A party is not liable for a failure to perform to the extent that the failure was caused by an impediment beyond its reasonable control.",
-    reference:"Một bên không phải chịu trách nhiệm đối với việc không thực hiện nghĩa vụ trong phạm vi mà việc đó do một trở ngại vượt quá khả năng kiểm soát hợp lý của mình gây ra.",
-    trapNote:"Cụm giới hạn 'to the extent that' dịch là 'trong phạm vi mà'. 'Impediment' theo Điều 79 CISG dịch chuẩn là 'trở ngại' (hoặc 'trở ngại khách quan').",
-    checks:[
-      {label:"Cụm giới hạn 'to the extent that' → trong phạm vi",accept:["trong phạm vi"]},
-      {label:"Thuật ngữ 'impediment' → trở ngại",accept:["trở ngại"]},
-      {label:"'beyond ... reasonable control' → vượt quá/ngoài tầm kiểm soát",accept:["vượt quá","ngoài khả năng kiểm soát","ngoài tầm kiểm soát"]}
-    ]
-  },
-  {
-    id:"tr5",dir:"en-vi",topic:"Arbitration · Dummy 'It' & Noun Clause",
-    source:"It remains uncertain whether a national court will enforce an award that was set aside at the arbitral seat.",
-    reference:"Việc liệu một tòa án quốc gia có cho thi hành một phán quyết đã bị hủy tại địa điểm trọng tài hay không vẫn chưa chắc chắn.",
-    trapNote:"Cấu trúc chủ ngữ giả 'It remains uncertain whether...' nên đưa mệnh đề 'whether...' lên đầu ('Việc liệu ... có ... hay không vẫn chưa chắc chắn'). 'Set aside' dịch là 'hủy bỏ'.",
-    checks:[
-      {label:"Cấu trúc 'It remains uncertain whether...' → chưa chắc chắn",accept:["chưa chắc chắn","không chắc chắn","vẫn còn bỏ ngỏ"]},
-      {label:"'enforce an award' → thi hành / cho thi hành phán quyết",accept:["thi hành"]},
-      {label:"'set aside' → bị hủy / hủy bỏ",accept:["bị hủy","hủy bỏ","hủy"]},
-      {label:"'arbitral seat' → địa điểm / trụ sở trọng tài",accept:["địa điểm trọng tài","trụ sở trọng tài","trụ sở pháp lý"]}
-    ]
-  },
-  {
-    id:"tr6",dir:"en-vi",topic:"Mediation · Shall & Shall not",
-    source:"Mediation sessions shall be conducted in confidence, and the mediator shall not impose a binding settlement on the parties.",
-    reference:"Các phiên hòa giải phải được tiến hành bảo mật, và hòa giải viên không được áp đặt một thỏa thuận giải quyết có tính ràng buộc lên các bên.",
-    trapNote:"Chú ý cặp Modal đối lập: 'shall' (nghĩa vụ bắt buộc: phải) và 'shall not' (cấm đoán: không được). 'In confidence' dịch là 'bảo mật / kín'.",
-    checks:[
-      {label:"Modal 'shall' → phải",accept:["phải","có nghĩa vụ"]},
-      {label:"Modal phủ định 'shall not' → không được",accept:["không được","bị cấm"]},
-      {label:"'in confidence' → bảo mật / kín",accept:["bảo mật","bí mật","kín"]},
-      {label:"'impose' → áp đặt",accept:["áp đặt"]}
-    ]
-  },
-  {
-    id:"tr7",dir:"en-vi",topic:"UCP 600 · Provided that & On their face",
-    source:"The issuing bank shall honor a complying presentation within five banking days, provided that the documents conform on their face.",
-    reference:"Ngân hàng phát hành phải thanh toán cho xuất trình phù hợp trong vòng năm ngày làm việc ngân hàng, với điều kiện là các chứng từ phù hợp trên bề mặt.",
-    trapNote:"'Provided that' dịch chuẩn là 'với điều kiện là'. 'On their face' là thuật ngữ UCP 600 chỉ việc kiểm tra 'trên bề mặt chứng từ / hình thức bên ngoài'.",
-    checks:[
-      {label:"Modal 'shall' → phải / có nghĩa vụ",accept:["phải","có nghĩa vụ"],warn:["sẽ"],warnMsg:"Không nên dịch 'shall' là 'sẽ' — ngân hàng phát hành có nghĩa vụ pháp lý bắt buộc phải thanh toán."},
-      {label:"'provided that' → với điều kiện là",accept:["với điều kiện"]},
-      {label:"'five banking days' → 5 ngày làm việc ngân hàng",accept:["5 ngày làm việc","năm ngày làm việc"]},
-      {label:"'on their face' → trên bề mặt / hình thức bên ngoài",accept:["trên bề mặt","bề mặt","hình thức bên ngoài"]}
-    ]
-  },
-  {
-    id:"tr8",dir:"en-vi",topic:"Incoterms 2020 · Dummy 'It' Undisputed",
-    source:"It is undisputed that under CIP Incoterms 2020, risk passes to the buyer at the point of delivery to the first carrier.",
-    reference:"Không ai tranh cãi rằng theo điều kiện CIP Incoterms 2020, rủi ro chuyển sang bên mua tại điểm giao hàng cho người vận chuyển đầu tiên.",
-    trapNote:"Cấu trúc 'It is undisputed that...' dịch là 'Không ai tranh cãi rằng / Điều hiển nhiên là...'. Lưu ý dưới CIP, rủi ro chuyển tại điểm giao hàng, không phải điểm đích.",
-    checks:[
-      {label:"Cấu trúc 'It is undisputed that' → không ai tranh cãi rằng",accept:["không ai tranh cãi","không thể tranh cãi","không có tranh cãi","hiển nhiên"]},
-      {label:"'risk passes' → rủi ro chuyển / chuyển giao rủi ro",accept:["rủi ro chuyển","chuyển giao rủi ro","rủi ro được chuyển"]},
-      {label:"'at the point of delivery' → tại điểm giao hàng",accept:["tại điểm giao hàng","tại nơi giao hàng","điểm giao hàng"]}
-    ]
-  },
-  {
-    id:"tr9",dir:"vi-en",topic:"CISG · Unless & Derogate from",
-    source:"Công ước CISG được áp dụng tự động trừ trường hợp các bên có thỏa thuận rõ ràng nhằm không áp dụng hoặc thay đổi quy định của Công ước.",
-    reference:"The CISG applies automatically unless the parties expressly agree to derogate from or exclude its provisions.",
-    trapNote:"'Trừ trường hợp' dịch bằng 'unless' hoặc 'except where'. 'Không áp dụng / thay đổi quy định' dùng đúng thuật ngữ CISG là 'derogate from'.",
-    checks:[
-      {label:"Cụm điều kiện 'unless / except where'",accept:["unless","except where"]},
-      {label:"Thuật ngữ 'derogate from'",accept:["derogate from"]},
-      {label:"'applies automatically'",accept:["applies automatically","automatically applies"]}
-    ]
-  },
-  {
-    id:"tr10",dir:"vi-en",topic:"CISG · Mitigate & Provided that",
-    source:"Bên bị vi phạm phải thực hiện các biện pháp hợp lý để hạn chế tổn thất, với điều kiện là các chi phí đó không vượt quá mức hợp lý.",
-    reference:"The aggrieved party shall take reasonable measures to mitigate the loss, provided that such expenses are not unreasonable.",
-    trapNote:"'Bên bị vi phạm' là 'aggrieved party / injured party'. 'Phải' dùng 'shall / must'. 'Hạn chế tổn thất' dùng động từ 'mitigate'. 'Với điều kiện là' dùng 'provided that'.",
-    checks:[
-      {label:"Modal 'shall / must'",accept:["shall","must"]},
-      {label:"'aggrieved party / injured party'",accept:["aggrieved party","injured party","non-breaching party"]},
-      {label:"Động từ 'mitigate'",accept:["mitigate"]},
-      {label:"Cụm 'provided that'",accept:["provided that","on condition that"]}
-    ]
-  },
-  {
-    id:"tr11",dir:"vi-en",topic:"Arbitration · Competence-Competence & Whether",
-    source:"Theo nguyên tắc tự quyết định thẩm quyền, hội đồng trọng tài phải xác định liệu thỏa thuận trọng tài có vô hiệu hay không.",
-    reference:"Under the principle of competence-competence, the arbitral tribunal must determine whether the arbitration agreement is null and void.",
-    trapNote:"Chú ý mệnh đề danh từ 'must determine whether...' (xác định liệu ... hay không) và thuật ngữ 'null and void' (vô hiệu).",
-    checks:[
-      {label:"'competence-competence'",accept:["competence competence","competence-competence"]},
-      {label:"Cấu trúc 'must/shall determine whether'",accept:["determine whether","decide whether"]},
-      {label:"'arbitral tribunal'",accept:["arbitral tribunal","tribunal"]},
-      {label:"'null and void'",accept:["null and void","void","invalid"]}
-    ]
-  },
-  {
-    id:"tr12",dir:"vi-en",topic:"Arbitration · May & Set aside",
-    source:"Tòa án có thẩm quyền tại địa điểm trọng tài có thể hủy bỏ phán quyết nếu phát hiện các vi phạm thủ tục tố tụng nghiêm trọng.",
-    reference:"A competent court at the arbitral seat may set aside the award if serious procedural irregularities are found.",
-    trapNote:"'Có thể / có quyền' của Tòa án dùng 'may'. 'Địa điểm trọng tài' dùng 'arbitral seat / place of arbitration'. 'Hủy bỏ phán quyết' dùng 'set aside / annul'.",
-    checks:[
-      {label:"Modal 'may'",accept:["may"]},
-      {label:"'arbitral seat / place of arbitration'",accept:["arbitral seat","place of arbitration"]},
-      {label:"'set aside / annul'",accept:["set aside","annul"]},
-      {label:"'procedural irregularities'",accept:["procedural irregularities","procedural defects"]}
-    ]
-  },
-  {
-    id:"tr13",dir:"vi-en",topic:"UCP 600 · Shall not & Except where",
-    source:"Ngân hàng không được từ chối thanh toán dựa trên hợp đồng mua bán gốc, trừ trường hợp có bằng chứng lừa đảo rõ ràng.",
-    reference:"The bank shall not refuse payment based on the underlying sale contract, except where clear evidence of fraud exists.",
-    trapNote:"'Không được' (cấm đoán) phải dùng 'shall not' hoặc 'may not' / 'must not'. 'Trừ trường hợp' dịch là 'except where' hoặc 'unless'.",
-    checks:[
-      {label:"Modal cấm 'shall not / may not / must not'",accept:["shall not","may not","must not"]},
-      {label:"'except where / unless'",accept:["except where","unless"]},
-      {label:"'underlying ... contract'",accept:["underlying contract","underlying sale contract","underlying sales contract"]},
-      {label:"'fraud'",accept:["fraud"]}
-    ]
-  },
-  {
-    id:"tr14",dir:"vi-en",topic:"CISG · In conjunction with & Without undue delay",
-    source:"Yêu cầu sửa chữa hàng hóa phải được đưa ra đồng thời với thông báo về sự không phù hợp mà không được chậm trễ bất hợp lý.",
-    reference:"A request for repair must be made in conjunction with the notice of lack of conformity without undue delay.",
-    trapNote:"Đây là câu luyện 2 cụm giới từ kinh điển Điều 46(3) CISG: 'in conjunction with' (đồng thời với) và 'without undue delay' (không chậm trễ bất hợp lý).",
-    checks:[
-      {label:"Modal 'must / shall'",accept:["must","shall"]},
-      {label:"'request for repair'",accept:["request for repair"]},
-      {label:"Giới từ 'in conjunction with'",accept:["in conjunction with"]},
-      {label:"Giới từ 'without undue delay'",accept:["without undue delay"]}
-    ]
-  },
-  {
-    id:"tr15",dir:"vi-en",topic:"CPC 2015 · Fundamental Principles",
-    source:"Tòa án Việt Nam có quyền từ chối công nhận và cho thi hành phán quyết trọng tài nước ngoài nếu phán quyết đó trái với các nguyên tắc cơ bản của pháp luật Việt Nam.",
-    reference:"Vietnamese courts may refuse recognition and enforcement of a foreign arbitral award if it contradicts the fundamental principles of Vietnamese law.",
-    trapNote:"'Có quyền' dùng 'may'. 'Công nhận và cho thi hành' dùng đúng cụm 'recognition and enforcement'. 'Nguyên tắc cơ bản của pháp luật Việt Nam' là 'fundamental principles of Vietnamese law'.",
-    checks:[
-      {label:"Modal 'may / entitled to'",accept:["may","entitled to","have the right to"]},
-      {label:"'recognition and enforcement'",accept:["recognition and enforcement"]},
-      {label:"'fundamental principles of Vietnamese law'",accept:["fundamental principles of vietnamese law"]}
-    ]
+function advanceGame() {
+  if (gameIndex === gameQuestions.length - 1) {
+    gameDone = true;
+    renderGame();
+  } else {
+    gameIndex++;
+    gameAnswered = false;
+    renderGame();
   }
-];
+}
 
-let trSession=[],trIndex=0,trChecked=false,trDone=false,trLastResult=null;
+function createGroup() {
+  let name = document.getElementById("newGroupName").value.trim(),
+    parts = document.getElementById("newParts").value.split(/[;,]/).map(x => x.trim()).filter(Boolean);
+  if (!name) { alert("Hãy nhập tên nhóm."); return; }
+  if (!parts.length) { alert("Hãy nhập ít nhất một Bài."); return; }
+  let id = "g" + Date.now();
+  db.groups.push({ id, name, parts });
+  save();
+  document.getElementById("newGroupName").value = "";
+  document.getElementById("newParts").value = "";
+  selectedGroup = id;
+  selectedPart = "all";
+  refreshAll();
+  alert("Đã tạo " + name + ". Bạn có thể thêm từ ở biểu mẫu bên dưới.");
+}
 
-function getTrStatus(){
-  if(!db.translationStatus) db.translationStatus={};
+function addWord() {
+  let group = document.getElementById("entryGroup").value,
+    part = document.getElementById("entryPart").value.trim(),
+    term = document.getElementById("entryTerm").value.trim(),
+    pinyin = document.getElementById("entryPinyin").value.trim(),
+    meaning = document.getElementById("entryMeaning").value.trim();
+
+  if (!group || !term || !meaning) {
+    alert("Cần chọn nhóm và nhập chữ Hán cùng nghĩa tiếng Việt.");
+    return;
+  }
+  let g = db.groups.find(x => x.id === group);
+  if (part && !g.parts.includes(part)) g.parts.push(part);
+
+  db.words.push({
+    id: "w_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+    group,
+    part: part || g.parts[0],
+    term,
+    pinyin,
+    meaning,
+    syn: document.getElementById("entrySyn").value.trim(),
+    ant: document.getElementById("entryAnt").value.trim(),
+    example: document.getElementById("entryExample").value.trim(),
+    definition: document.getElementById("entryDefinition").value.trim(),
+    rating: null
+  });
+  save();
+  ["entryTerm", "entryPinyin", "entryMeaning", "entrySyn", "entryAnt", "entryExample", "entryDefinition"].forEach(id => document.getElementById(id).value = "");
+  refreshAll();
+  alert("Đã lưu từ vựng.");
+}
+
+function renderManage() {
+  let sel = document.getElementById("entryGroup");
+  sel.innerHTML = db.groups.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join("");
+  if (selectedGroup !== "all" && db.groups.some(g => g.id === selectedGroup)) sel.value = selectedGroup;
+
+  let words = groupWords();
+  document.getElementById("wordList").innerHTML = words.length
+    ? words.map(w => `<div class="wordrow"><div><b>${esc(w.term)}</b> ${w.pinyin ? `<span class="muted">[${esc(w.pinyin)}]</span>` : ""}<small>${esc(w.part)} · ${esc(w.meaning)}</small></div><span class="pill">${esc(db.groups.find(g => g.id === w.group)?.name || "")}</span></div>`).join("")
+    : '<p class="muted">Chưa có từ trong phạm vi này.</p>';
+}
+
+function refreshAll() {
+  renderGroups();
+  buildDeck();
+  renderManage();
+  renderStreakAndStats();
+  if (view === "game") startGame();
+}
+
+function exportData() {
+  let blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+  let a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "chinese-hsk-vocabulary.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function importData(e) {
+  let f = e.target.files[0];
+  if (!f) return;
+  let r = new FileReader();
+  r.onload = () => {
+    try {
+      let x = JSON.parse(r.result);
+      if (!Array.isArray(x.groups) || !Array.isArray(x.words)) throw Error();
+      db = x;
+      save();
+      selectedGroup = "all";
+      selectedPart = "all";
+      refreshAll();
+      alert("Đã nhập dữ liệu.");
+    } catch (err) {
+      alert("File JSON không đúng định dạng.");
+    }
+  };
+  r.readAsText(f);
+  e.target.value = "";
+}
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+document.addEventListener("keydown", e => {
+  if (view === "study" && e.code === "Space" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
+    e.preventDefault();
+    flipCard();
+  }
+});
+
+// Mảng câu luyện dịch (có thể bổ sung câu HSK sau theo mẫu:
+// { id: "tr1", dir: "zh-vi", topic: "HSK 1", source: "我每天学习中文。", reference: "Tôi học tiếng Trung mỗi ngày.", trapNote: "...", checks: [{ label: "...", accept: ["tiếng trung"] }] })
+const translationBank = [];
+
+let trSession = [], trIndex = 0, trChecked = false, trDone = false, trLastResult = null;
+
+function getTrStatus() {
+  if (!db.translationStatus) db.translationStatus = {};
   return db.translationStatus;
 }
 
-function normTr(s){
-  return String(s||"")
+function normTr(s) {
+  return String(s || "")
     .toLowerCase()
-    .replace(/[.,:;!?'"“”‘’()]/g," ")
-    .replace(/\s+/g," ")
+    .replace(/[.,:;!?'"“”‘’()。，、；：？！（）]/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
 }
 
-function startTranslationSession(){
-  const modeVal=document.getElementById("trModeSelect")?.value||"mix";
-  const st=getTrStatus();
-  let pool=translationBank.slice();
-  if(modeVal==="en-vi") pool=pool.filter(q=>q.dir==="en-vi");
-  else if(modeVal==="vi-en") pool=pool.filter(q=>q.dir==="vi-en");
-  else if(modeVal==="retry") pool=pool.filter(q=>st[q.id]==="retry");
+function startTranslationSession() {
+  const modeVal = document.getElementById("trModeSelect")?.value || "mix";
+  const st = getTrStatus();
+  let pool = translationBank.slice();
+  if (modeVal === "zh-vi") pool = pool.filter(q => q.dir === "zh-vi");
+  else if (modeVal === "vi-zh") pool = pool.filter(q => q.dir === "vi-zh");
+  else if (modeVal === "retry") pool = pool.filter(q => st[q.id] === "retry");
 
-  // Ưu tiên các câu đang đánh dấu Cần luyện lại -> chưa làm -> đã đạt
-  const retry=shuffle(pool.filter(q=>st[q.id]==="retry"));
-  const fresh=shuffle(pool.filter(q=>!st[q.id]));
-  const passed=shuffle(pool.filter(q=>st[q.id]==="pass"));
-  trSession=[...retry,...fresh,...passed].slice(0,5);
-  trIndex=0;
-  trChecked=false;
-  trDone=false;
-  trLastResult=null;
+  const retry = shuffle(pool.filter(q => st[q.id] === "retry"));
+  const fresh = shuffle(pool.filter(q => !st[q.id]));
+  const passed = shuffle(pool.filter(q => st[q.id] === "pass"));
+  trSession = [...retry, ...fresh, ...passed].slice(0, 5);
+  trIndex = 0;
+  trChecked = false;
+  trDone = false;
+  trLastResult = null;
   renderTranslationSession();
 }
 
-function checkTranslation(){
-  if(trChecked||!trSession.length) return;
-  const inp=document.getElementById("trInput");
-  if(!inp) return;
-  const raw=inp.value.trim();
-  if(!raw){alert("Hãy nhập bản dịch của bạn trước khi kiểm tra.");return;}
+function checkTranslation() {
+  if (trChecked || !trSession.length) return;
+  const inp = document.getElementById("trInput");
+  if (!inp) return;
+  const raw = inp.value.trim();
+  if (!raw) { alert("Hãy nhập bản dịch của bạn trước khi kiểm tra."); return; }
 
-  const q=trSession[trIndex];
-  const norm=normTr(raw);
-  const results=q.checks.map(c=>{
-    const matched=c.accept.find(k=>norm.includes(normTr(k)));
-    const warned=!matched && c.warn ? c.warn.find(w=>norm.includes(normTr(w))) : null;
-    return {check:c,ok:!!matched,matched,warned};
+  const q = trSession[trIndex];
+  const norm = normTr(raw);
+  const results = q.checks.map(c => {
+    const matched = c.accept.find(k => norm.includes(normTr(k)));
+    const warned = !matched && c.warn ? c.warn.find(w => norm.includes(normTr(w))) : null;
+    return { check: c, ok: !!matched, matched, warned };
   });
 
-  trChecked=true;
-  trLastResult=results;
+  trChecked = true;
+  trLastResult = results;
   renderTranslationSession(raw);
 }
 
-function markTranslation(status){
-  if(!trSession.length) return;
-  const q=trSession[trIndex];
-  getTrStatus()[q.id]=status;
+function markTranslation(status) {
+  if (!trSession.length) return;
+  const q = trSession[trIndex];
+  getTrStatus()[q.id] = status;
   save();
-  if(trIndex>=trSession.length-1){
-    trDone=true;
+  if (trIndex >= trSession.length - 1) {
+    trDone = true;
     renderTranslationSession();
-  }else{
+  } else {
     trIndex++;
-    trChecked=false;
-    trLastResult=null;
+    trChecked = false;
+    trLastResult = null;
     renderTranslationSession();
   }
 }
 
-function renderTranslationSession(savedDraft=""){
-  if(!trSession.length && !trDone){
-    const modeVal=document.getElementById("trModeSelect")?.value||"mix";
-    if(modeVal!=="retry"){startTranslationSession();return;}
+function renderTranslationSession(savedDraft = "") {
+  if (!trSession.length && !trDone && translationBank.length) {
+    const modeVal = document.getElementById("trModeSelect")?.value || "mix";
+    if (modeVal !== "retry") { startTranslationSession(); return; }
   }
 
-  const st=getTrStatus();
-  const passCount=Object.values(st).filter(v=>v==="pass").length;
-  const pill=document.getElementById("trProgressPill");
-  if(pill) pill.textContent=`${passCount} / ${translationBank.length} câu đạt`;
+  const st = getTrStatus();
+  const passCount = Object.values(st).filter(v => v === "pass").length;
+  const pill = document.getElementById("trProgressPill");
+  if (pill) pill.textContent = `${passCount} / ${translationBank.length} câu đạt`;
 
-  const area=document.getElementById("examArea");
-  if(!area) return;
+  const area = document.getElementById("examArea");
+  if (!area) return;
 
-  if(!trSession.length){
-    area.innerHTML=`<div class="quiz-question" style="text-align:center">
+  if (!translationBank.length) {
+    area.innerHTML = `<div class="quiz-question" style="text-align:center"><p class="muted" style="margin:0">Chưa có câu luyện dịch nào. Khi bạn cung cấp từ vựng/câu mẫu, mình sẽ bổ sung vào đây.</p></div>`;
+    return;
+  }
+
+  if (!trSession.length) {
+    area.innerHTML = `<div class="quiz-question" style="text-align:center">
       <p class="muted" style="margin:0">Bạn chưa có câu nào đang đánh dấu “Cần luyện lại”.</p>
       <button style="margin-top:12px" onclick="document.getElementById('trModeSelect').value='mix';startTranslationSession()">Luyện lượt 5 câu hỗn hợp</button>
     </div>`;
     return;
   }
 
-  if(trDone){
-    const retryLeft=trSession.filter(q=>st[q.id]==="retry").length;
-    const passSession=trSession.filter(q=>st[q.id]==="pass").length;
-    area.innerHTML=`<div class="quiz-question" style="text-align:center">
+  if (trDone) {
+    const retryLeft = trSession.filter(q => st[q.id] === "retry").length;
+    const passSession = trSession.filter(q => st[q.id] === "pass").length;
+    area.innerHTML = `<div class="quiz-question" style="text-align:center">
       <div style="font-size:36px">📝</div>
       <h2 style="margin:6px">Hoàn thành lượt dịch: ${passSession} / ${trSession.length} câu đạt</h2>
-      <p class="muted">${retryLeft?`Có ${retryLeft} câu bạn đánh dấu “Cần luyện lại”.`:"Tuyệt vời! Bạn đã đạt toàn bộ 5 câu trong lượt này."}</p>
+      <p class="muted">${retryLeft ? `Có ${retryLeft} câu bạn đánh dấu “Cần luyện lại”.` : "Tuyệt vời! Bạn đã đạt toàn bộ lượt này."}</p>
       <div style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
         <button onclick="startTranslationSession()">Luyện lượt 5 câu mới</button>
-        ${retryLeft?`<button class="danger" onclick="document.getElementById('trModeSelect').value='retry';startTranslationSession()">↻ Ôn lại ${retryLeft} câu vừa đánh dấu</button>`:""}
+        ${retryLeft ? `<button class="danger" onclick="document.getElementById('trModeSelect').value='retry';startTranslationSession()">↻ Ôn lại ${retryLeft} câu vừa đánh dấu</button>` : ""}
       </div>
     </div>`;
     return;
   }
 
-  const q=trSession[trIndex];
-  const curStatus=st[q.id];
-  const statusBadge=curStatus==="pass"
-    ? `<span class="pill" style="background:#edfaf4;color:#116b49">Đã đạt ✓</span>`
-    : curStatus==="retry"
-      ? `<span class="pill" style="background:#fff0f0;color:var(--red)">Cần luyện lại ↻</span>`
+  const q = trSession[trIndex];
+  const curStatus = st[q.id];
+  const statusBadge = curStatus === "pass"
+    ? `<span class="pill" style="background:#173b2d;color:#a5f0c8">Đã đạt ✓</span>`
+    : curStatus === "retry"
+      ? `<span class="pill" style="background:#422629;color:var(--red)">Cần luyện lại ↻</span>`
       : `<span class="pill">Câu mới</span>`;
 
-  let resultHtml="";
-  if(trChecked && trLastResult){
-    const okCount=trLastResult.filter(r=>r.ok).length;
-    const warns=trLastResult.filter(r=>r.warned && r.check.warnMsg);
-    resultHtml=`
+  let resultHtml = "";
+  if (trChecked && trLastResult) {
+    const okCount = trLastResult.filter(r => r.ok).length;
+    const warns = trLastResult.filter(r => r.warned && r.check.warnMsg);
+    resultHtml = `
       <div style="margin-top:14px">
-        <div class="sub"><b>Kết quả tự kiểm tra từ khóa:</b> khớp ${okCount} / ${trLastResult.length} tiêu chí cốt lõi</div>
+        <div class="sub"><b>Kết quả tự kiểm tra từ khóa:</b> khớp ${okCount} / ${trLastResult.length} tiêu chí</div>
         <div class="tr-checklist">
-          ${trLastResult.map(r=>`
-            <div class="tr-check ${r.ok?"ok":"miss"}">
-              <span>${r.ok?"✓":"✕"} ${esc(r.check.label)}</span>
-              <small>${r.ok?`Khớp: “${esc(r.matched)}”`:`Gợi ý: ${esc(r.check.accept.slice(0,2).join(" / "))}`}</small>
+          ${trLastResult.map(r => `
+            <div class="tr-check ${r.ok ? "ok" : "miss"}">
+              <span>${r.ok ? "✓" : "✕"} ${esc(r.check.label)}</span>
+              <small>${r.ok ? `Khớp: “${esc(r.matched)}”` : `Gợi ý: ${esc(r.check.accept.slice(0, 2).join(" / "))}`}</small>
             </div>
           `).join("")}
         </div>
-        ${warns.map(w=>`<div class="tr-warn">⚠ ${esc(w.check.warnMsg)}</div>`).join("")}
+        ${warns.map(w => `<div class="tr-warn">⚠ ${esc(w.check.warnMsg)}</div>`).join("")}
         <div class="tr-box">
           <b>Bản dịch chuẩn tham khảo</b>
           <div>${esc(q.reference)}</div>
         </div>
-        <div class="tr-box">
-          <b>Lưu ý bẫy dịch & ngữ pháp</b>
-          <div class="sub" style="color:var(--ink)">${esc(q.trapNote)}</div>
-        </div>
+        ${q.trapNote ? `<div class="tr-box"><b>Lưu ý ngữ pháp & từ vựng</b><div class="sub" style="color:var(--ink)">${esc(q.trapNote)}</div></div>` : ""}
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px">
           <span class="sub">Tự đánh giá câu này để lưu tiến độ:</span>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -1815,29 +1211,34 @@ function renderTranslationSession(savedDraft=""){
     `;
   }
 
-  area.innerHTML=`
-    <div class="sub">Câu ${trIndex+1} / ${trSession.length}</div>
-    <div class="progress"><span style="width:${trIndex/trSession.length*100}%"></span></div>
+  area.innerHTML = `
+    <div class="sub">Câu ${trIndex + 1} / ${trSession.length}</div>
+    <div class="progress"><span style="width:${trIndex / trSession.length * 100}%"></span></div>
     <div class="tr-meta">
       <div class="tr-badges">
-        <span class="tr-dir ${q.dir==="vi-en"?"vien":""}">${q.dir==="en-vi"?"Anh → Việt":"Việt → Anh"}</span>
+        <span class="tr-dir ${q.dir === "vi-zh" ? "vien" : ""}">${q.dir === "zh-vi" ? "Trung → Việt" : "Việt → Trung"}</span>
         <span class="pill">${esc(q.topic)}</span>
       </div>
       ${statusBadge}
     </div>
     <div class="quiz-question" style="margin-top:8px">${esc(q.source)}</div>
-    <textarea id="trInput" rows="4" ${trChecked?"disabled":""} placeholder="${q.dir==="en-vi"?"Nhập bản dịch tiếng Việt đầy đủ...":"Nhập bản dịch tiếng Anh đầy đủ..."}">${esc(savedDraft)}</textarea>
-    ${trChecked?"":`<div style="margin-top:12px"><button onclick="checkTranslation()">Kiểm tra từ khóa & cấu trúc</button></div>`}
+    <textarea id="trInput" rows="4" ${trChecked ? "disabled" : ""} placeholder="${q.dir === "zh-vi" ? "Nhập bản dịch tiếng Việt đầy đủ..." : "Nhập câu tiếng Trung đầy đủ..."}">${esc(savedDraft)}</textarea>
+    ${trChecked ? "" : `<div style="margin-top:12px"><button onclick="checkTranslation()">Kiểm tra từ khóa & cấu trúc</button></div>`}
     ${resultHtml}
   `;
 
-  if(!trChecked){
-    const inp=document.getElementById("trInput");
-    if(inp) inp.focus();
+  if (!trChecked) {
+    const inp = document.getElementById("trInput");
+    if (inp) inp.focus();
   }
 }
 
-applyTheme(localStorage.getItem("legalEnglishTheme")||"light");renderGroups();buildDeck();renderManage();startGame();renderStreakAndStats();
+applyTheme(localStorage.getItem("chineseHskTheme") || "dark");
+renderGroups();
+buildDeck();
+renderManage();
+startGame();
+renderStreakAndStats();
 </script>
 </body>
 </html>

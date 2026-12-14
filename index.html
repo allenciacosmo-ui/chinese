@@ -111,7 +111,40 @@ body[data-theme="dark"] #drawCanvas{background:#111915;border-color:#354d3f}
 .speed-card.wrong{border-color:var(--red);background:#422629;color:#ffc1c1}
 .word-actions{display:flex;gap:6px;align-items:center;flex-shrink:0}
 .mini-btn{padding:5px 10px;font-size:12px;border-radius:9px}
+.tabs::-webkit-scrollbar,.modebar::-webkit-scrollbar{display:none}
+.answer.hanzi-opt{font-size:23px;font-weight:750;text-align:center;display:flex;align-items:center;justify-content:center;min-height:62px}
+.confuse-compare{margin-top:8px;padding-top:8px;border-top:1px solid rgba(128,128,128,.25);font-size:13px;line-height:1.65}
 @media(max-width:600px){.speed-grid{grid-template-columns:1fr}}
+@media(max-width:760px){
+  .wrap{padding:14px 12px 44px}
+  header{flex-wrap:wrap;gap:10px;margin-bottom:14px}
+  header .brand{flex:1;min-width:210px}
+  .tabs{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .tab{flex-shrink:0;padding:8px 13px;font-size:13px;white-space:nowrap}
+  .hero{margin:12px 0;gap:12px}
+  .hero h2{font-size:21px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);width:100%;gap:8px}
+  .stat{min-width:0;padding:8px 10px;text-align:center}
+  .groups{grid-template-columns:1fr 1fr!important;gap:8px;margin:12px 0}
+  .groups .group:first-child{grid-column:1 / -1}
+  .group{padding:10px 12px;border-radius:13px}
+  .group.selected{padding:9px 11px}
+  .group p{display:none}
+  .group .count{margin-top:4px;font-size:12px}
+  #partFilter,#statusFilter{max-width:100%!important;width:100%}
+  input,textarea,select{font-size:16px}
+  .flashcard{min-height:245px;padding:38px 14px 20px}
+  .flashcard .term{font-size:clamp(30px,9vw,42px)}
+  .controls{flex-direction:column;gap:8px}
+  .controls .left{width:100%;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .controls .right{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .controls button{min-height:44px;padding:10px 8px;font-size:13px}
+  .modebar{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:4px}
+  .modebar button{flex-shrink:0;white-space:nowrap}
+  .answer{min-height:48px;padding:12px 14px}
+  .wordrow{flex-wrap:wrap}
+  .word-actions{width:100%;justify-content:flex-end}
+}
 </style>
 </head>
 <body>
@@ -126,7 +159,11 @@ body[data-theme="dark"] #drawCanvas{background:#111915;border-color:#354d3f}
     <span class="sub" id="streakRecord">Kỷ lục: 0 ngày</span>
     <span class="pill" id="streakStatus">Chưa điểm danh hôm nay</span>
   </div>
-  <div class="sub" id="partGoalText">Học đủ 20 flashcard mỗi ngày để giữ chuỗi</div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <span class="sub" id="partGoalText">Học đủ 20 flashcard mỗi ngày để giữ chuỗi</span>
+    <button type="button" class="secondary mini-btn" onclick="syncFromSheet()" title="Kéo từ & tiến độ từ Sheet">↻ Tải Sheet</button>
+    <button type="button" class="secondary mini-btn" onclick="pushProgressQuick()" title="Lưu tiến độ lên Sheet">☁ Lưu Sheet</button>
+  </div>
 </div>
 <section class="hero"><div><h2>Học theo cấp HSK, ôn theo cách của bạn.</h2><p>Chọn từng cấp HSK, từng bài hoặc ôn toàn bộ từ đã thêm. Dữ liệu được lưu trên trình duyệt của thiết bị này.</p></div><div class="stats"><div class="stat"><b id="totalStat">0</b><span>Tổng từ</span></div><div class="stat"><b id="groupStat">4</b><span>Nhóm HSK</span></div><div class="stat"><b id="knownStat">0</b><span>Đã biết</span></div></div></section>
 <section class="groups" id="groupCards"></section>
@@ -240,7 +277,7 @@ body[data-theme="dark"] #drawCanvas{background:#111915;border-color:#354d3f}
     <option value="30">30 câu</option>
   </select>
 </div>
- <div class="modebar"><button class="active" data-mode="match" onclick="chooseMode('match',this)">Ghép từ</button><button data-mode="pinyin" onclick="chooseMode('pinyin',this)">Đọc Pinyin</button><button data-mode="listen" onclick="chooseMode('listen',this)">🎧 Nghe chọn từ</button><button data-mode="speed" onclick="chooseMode('speed',this)">⚡ Ghép tốc độ 5×2</button><button data-mode="guess" onclick="chooseMode('guess',this)">Đoán Hán tự</button><button data-mode="fill" onclick="chooseMode('fill',this)">Điền vào câu</button><button data-mode="vizh" onclick="chooseMode('vizh',this)">Việt → Trung</button></div>
+ <div class="modebar"><button class="active" data-mode="match" onclick="chooseMode('match',this)">Ghép từ</button><button data-mode="pinyin" onclick="chooseMode('pinyin',this)">Đọc Pinyin</button><button data-mode="listen" onclick="chooseMode('listen',this)">🎧 Nghe chọn từ</button><button data-mode="speed" onclick="chooseMode('speed',this)">⚡ Ghép tốc độ 5×2</button><button data-mode="confuse" onclick="chooseMode('confuse',this)">⚖ Chữ dễ nhầm</button><button data-mode="guess" onclick="chooseMode('guess',this)">Đoán Hán tự</button><button data-mode="fill" onclick="chooseMode('fill',this)">Điền vào câu</button><button data-mode="vizh" onclick="chooseMode('vizh',this)">Việt → Trung</button></div>
 
  <div class="sub" id="gameModeDesc">Ghép chữ Hán với nghĩa tiếng Việt.</div>
  <div id="gameArea"></div>
@@ -822,12 +859,117 @@ const descriptions = {
   pinyin: "Nhìn chữ Hán và chọn phiên âm Pinyin chính xác.",
   listen: "Nghe phát âm tiếng Trung và chọn đúng chữ Hán.",
   speed: "Ghép nhanh từng cặp Chữ Hán ↔ Nghĩa tiếng Việt theo thời gian.",
+  confuse: "Soi các chữ Hán gần giống nhau để phân biệt bộ thủ & nghĩa.",
   guess: "Đọc gợi ý / Pinyin / nghĩa để đoán đúng chữ Hán.",
   fill: "Điền từ tiếng Trung còn thiếu vào câu ví dụ.",
-  context: "Đọc ngữ cảnh / giải thích và chọn chữ Hán phù hợp.",
-  zhvi: "Nhìn chữ Hán và gõ nghĩa tiếng Việt.",
   vizh: "Nhìn nghĩa tiếng Việt và gõ chữ Hán hoặc Pinyin."
 };
+
+const CONFUSABLE_SETS = [
+  [["买","mǎi","mua","không có nét 十 ở trên"],["卖","mài","bán","có thêm chữ 十 ở trên (bán lấy mười đồng)"]],
+  [["喝","hē","uống","bộ 口 (miệng): uống bằng miệng"],["渴","kě","khát","bộ 氵 (nước): khát thì cần nước"]],
+  [["找","zhǎo","tìm","bộ 扌 (tay): đưa tay đi tìm"],["我","wǒ","tôi","bên trái có nét phẩy trên đầu"]],
+  [["近","jìn","gần","bên trong là 斤 (rìu)"],["进","jìn","vào / tiến vào","bên trong là 井 (giếng)"]],
+  [["块","kuài","đồng / miếng","bộ 土 (đất): cục đất, miếng"],["快","kuài","nhanh","bộ 忄 (tâm): lòng nóng vội, nhanh"]],
+  [["住","zhù","sống, ở","bộ 亻 (người đứng) + 主"],["往","wǎng","hướng về","bộ 彳 (bước đi) + 主"]],
+  [["左","zuǒ","bên trái","dưới chữ 𠂇 là chữ 工 (công)"],["右","yòu","bên phải","dưới chữ 𠂇 là chữ 口 (miệng)"]],
+  [["大","dà","to, lớn","3 nét cơ bản"],["太","tài","quá, rất","thêm 1 chấm ở dưới"],["天","tiān","trời, ngày","thêm 1 nét ngang ở trên"]],
+  [["白","bái","màu trắng","không có nét ngang trên đầu"],["百","bǎi","một trăm","có thêm 1 nét ngang 一 ở trên (nhất bách)"]],
+  [["午","wǔ","buổi trưa","nét sổ không thò lên trên"],["牛","niú","con bò","nét sổ thò lên trên như sừng bò"]],
+  [["他","tā","anh ấy","bộ 亻 (người)"],["她","tā","cô ấy","bộ 女 (nữ)"],["它","tā","nó (vật)","bộ 宀 (mái nhà)"]],
+  [["借","jiè","mượn","bộ 亻 (người) + 昔"],["错","cuò","sai","bộ 钅 (kim) + 昔"]],
+  [["坐","zuò","ngồi","hai người 人 ngồi trên đất 土"],["座","zuò","chỗ ngồi / tòa","có thêm mái 广 che ở trên"]],
+  [["包","bāo","túi, gói","chữ gốc không thêm bộ"],["抱","bào","ôm","bộ 扌 (tay): dùng tay ôm"],["饱","bǎo","no","bộ 饣 (ăn): ăn no"],["跑","pǎo","chạy","bộ 足 (chân): dùng chân chạy"]],
+  [["晴","qíng","nắng","bộ 日 (mặt trời)"],["请","qǐng","mời / xin","bộ 讠 (lời nói)"],["情","qíng","tình cảm","bộ 忄 (tâm)"],["清","qīng","trong sạch","bộ 氵 (nước)"]],
+  [["圆","yuán","tròn","có khung 囗 bao quanh"],["园","yuán","vườn","khung 囗 + 元 (công viên/vườn)"],["元","yuán","đồng / nguyên","không có khung bao"]],
+  [["蓝","lán","màu xanh lam","bộ 艹 (cỏ cây - cây chàm)"],["篮","lán","cái rổ / bóng rổ","bộ 竹 (tre nứa - rổ đan bằng tre)"]],
+  [["早","zǎo","sớm","không có bộ cỏ 艹 ở trên"],["草","cǎo","cỏ","có bộ 艹 (thảo/cỏ) ở trên"]],
+  [["休","xiū","nghỉ ngơi","người 亻 tựa gốc cây 木"],["体","tǐ","cơ thể","người 亻 + 本 (cơ bản của người)"]],
+  [["问","wèn","hỏi","cửa 门 + miệng 口 (mở miệng hỏi)"],["间","jiān","giữa / gian phòng","cửa 门 + mặt trời 日"]],
+  [["弟","dì","em trai","không có bộ trúc ở trên"],["第","dì","thứ (thứ tự)","có bộ 竹 (tre) ở trên"]],
+  [["密","mì","bí mật / dày đặc","ở dưới là 山 (núi)"],["蜜","mì","mật ong / ngọt ngào","ở dưới là 虫 (côn trùng - con ong)"]],
+  [["接","jiē","đón / tiếp nhận","bộ 扌 + 妾"],["按","àn","nhấn / theo","bộ 扌 + 安"]],
+  [["认","rèn","nhận biết","bộ 讠 + 人"],["让","ràng","nhường / bảo / để","bộ 讠 + 上"]],
+  [["孩","hái","trẻ con","bộ 子 (con trẻ) + 亥"],["该","gāi","nên","bộ 讠 (lời nói) + 亥"]],
+  [["话","huà","lời nói","bộ 讠 (ngôn) + 舌 (lưỡi)"],["活","huó","sống","bộ 氵 (nước) + 舌"]],
+  [["笑","xiào","cười","bộ 竹 ở trên + 夭"],["哭","kū","khóc","hai con mắt 口口 chảy lệ 丶"]],
+  [["洗","xǐ","rửa","bộ 氵 (nước) + 先"],["先","xiān","trước","không có bộ nước 氵"]],
+  [["玩","wán","chơi","bộ 王 (ngọc) + 元"],["完","wán","xong, hoàn thành","bộ 宀 (mái nhà) + 元"]],
+  [["热","rè","nóng","4 chấm hỏa 灬 ở dưới + 执"],["熟","shú","chín / quen thuộc","4 chấm hỏa 灬 + 孰"]],
+  [["推","tuī","đẩy","bộ 扌 (tay) + 隹"],["谁","shéi","ai","bộ 讠 (lời nói) + 隹"],["难","nán","khó","bên trái 又 + 隹"],["准","zhǔn","chuẩn / đúng giờ","bộ 冫 (băng) + 隹"]],
+  [["已","yǐ","đã (trong 已经)","móc nửa đường"],["己","jǐ","bản thân (trong 自己)","mở hoàn toàn bên trái"]],
+  [["象","xiàng","con voi / hình tượng","không có bộ người 亻"],["像","xiàng","giống như","có bộ 亻 (người) đứng trước"]],
+  [["千","qiān","một nghìn","nét phẩy nằm trên thập 十"],["干","gān","khô / làm","nét ngang bằng trên đầu"]],
+  [["人","rén","người","nét phẩy cao hơn nét mác"],["入","rù","vào","nét mác cao hơn, đè lên nét phẩy"]],
+  [["末","mò","cuối (周末)","nét ngang trên DÀI hơn nét dưới"],["未","wèi","chưa (未来)","nét ngang trên NGẮN hơn nét dưới"]],
+  [["被","bèi","bị / được / cái chăn","bộ 衤 (áo) + 皮"],["破","pò","vỡ / rách / hỏng","bộ 石 (đá) + 皮"]],
+  [["换","huàn","đổi","bộ 扌 (tay) + 奂"],["挨","āi","kề sát / chịu đựng","bộ 扌 + 矣"]],
+  [["带","dài","mang theo","trên là 丗, dưới là 巾"],["常","cháng","thường xuyên","trên là 小 + 冖, dưới là 巾"]]
+];
+
+function buildConfusableQuestions(pool, requested) {
+  const poolTerms = new Set(pool.map(w => w.term));
+  const wordMap = new Map(db.words.map(w => [w.term, w]));
+
+  // 1. Lấy các cụm kinh điển khớp với từ trong phạm vi đang chọn
+  let matchingSets = CONFUSABLE_SETS.filter(set =>
+    set.some(item => poolTerms.has(item[0]) || pool.some(w => w.term.includes(item[0])))
+  );
+  if (!matchingSets.length) matchingSets = CONFUSABLE_SETS;
+
+  const questions = [];
+  shuffle(matchingSets).forEach(set => {
+    const targetIdx = Math.floor(Math.random() * set.length);
+    const target = set[targetIdx];
+    const opts = shuffle(set);
+    const compareHtml = `<div class="confuse-compare">${set.map(it =>
+      `<div>• <b>${esc(it[0])}</b> (${esc(it[1])}): <b>${esc(it[2])}</b> — <span class="muted">${esc(it[3])}</span></div>`
+    ).join("")}</div>`;
+
+    questions.push({
+      word: wordMap.get(target[0]) || null,
+      type: "confuse",
+      prompt: `Chữ nào có nghĩa là: “${target[2]}”?`,
+      options: opts.map(it => it[0]),
+      answer: opts.findIndex(it => it[0] === target[0]),
+      explain: `${target[0]} (${target[1]}) = ${target[2]}`,
+      compareHtml
+    });
+  });
+
+  // 2. Tự động ghép thêm các cặp từ 2 chữ trong kho chung 1 chữ (vd: 关心/担心/伤心, 以前/以后...)
+  const twoChar = pool.filter(w => w.term.length === 2);
+  const byChar = new Map();
+  twoChar.forEach(w => {
+    [w.term[0], w.term[1]].forEach(ch => {
+      if (!byChar.has(ch)) byChar.set(ch, []);
+      const arr = byChar.get(ch);
+      if (!arr.some(x => x.term === w.term)) arr.push(w);
+    });
+  });
+
+  const dynamicGroups = [...byChar.values()].filter(arr => arr.length >= 2);
+  shuffle(dynamicGroups).slice(0, requested).forEach(arr => {
+    const group = shuffle(arr).slice(0, Math.min(4, arr.length));
+    const target = group[0];
+    const opts = shuffle(group);
+    const compareHtml = `<div class="confuse-compare">${group.map(w =>
+      `<div>• <b>${esc(w.term)}</b> (${esc(w.pinyin || "—")}): ${esc(w.meaning)}</div>`
+    ).join("")}</div>`;
+
+    questions.push({
+      word: target,
+      type: "confuse",
+      prompt: `Từ nào có nghĩa là: “${target.meaning}”?`,
+      options: opts.map(w => w.term),
+      answer: opts.findIndex(w => w.term === target.term),
+      explain: `${target.term} (${target.pinyin || "—"}) = ${target.meaning}`,
+      compareHtml
+    });
+  });
+
+  return shuffle(questions).slice(0, Math.min(requested, questions.length));
+}
 
 let speedState = { rounds: [], roundIdx: 0, left: [], right: [], selLeft: null, selRight: null, matched: new Set(), startTime: 0, totalPairs: 0 };
 
@@ -874,6 +1016,12 @@ function startGame(customWords = null) {
 
   if (mode === "speed") {
     startSpeedMode(words);
+    return;
+  }
+
+  if (mode === "confuse") {
+    gameQuestions = buildConfusableQuestions(pool, requested);
+    renderGame();
     return;
   }
 
@@ -1147,7 +1295,7 @@ function renderGame() {
     : `
       <div class="answers">
         ${q.options.map((o, i) => `
-          <button class="answer" id="ans${i}" onclick="answerGame(${i})">
+          <button class="answer ${q.type === "confuse" ? "hanzi-opt" : ""}" id="ans${i}" onclick="answerGame(${i})">
             ${String.fromCharCode(65 + i)}. ${esc(o)}
           </button>
         `).join("")}
@@ -1193,7 +1341,7 @@ function answerGame(i) {
   });
   let f = document.getElementById("feedback");
   f.className = "feedback " + (good ? "good" : "bad");
-  f.innerHTML = (good ? "✓ Chính xác! +10 điểm" : "✕ Chưa chính xác.") + "<br>" + esc(q.explain);
+  f.innerHTML = (good ? "✓ Chính xác! +10 điểm" : "✕ Chưa chính xác.") + "<br>" + esc(q.explain) + (q.compareHtml || "");
   document.getElementById("nextGame").disabled = false;
   document.getElementById("gameScore").textContent = gameScore + " / " + (gameQuestions.length * 10);
 }
@@ -1293,7 +1441,7 @@ async function silentSyncReplaceAll() {
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "replaceAll", words: db.words })
+      body: JSON.stringify({ action: "replaceAll", words: db.words, streak: db.streak || null })
     });
     const data = await res.json();
     if (data.ok) setSheetStatus(`✓ Đã cập nhật thay đổi lên Google Sheets (${data.count} từ).`);
@@ -1627,13 +1775,20 @@ function initSheetBox() {
   }
 }
 
+function parseSheetRating(val, fallback) {
+  const s = String(val || "").trim().toLowerCase();
+  if (s === "1" || s === "true") return true;
+  if (s === "0" || s === "false") return false;
+  return fallback !== undefined ? fallback : null;
+}
+
 async function syncFromSheet() {
   const url = getSheetUrl();
   if (!url) {
-    alert("Hãy dán link Web App Google Sheets và bấm 'Lưu link' trước.");
+    alert("Hãy vào tab ＋ Quản lý từ, dán link Web App Google Sheets và bấm 'Lưu link' trước.");
     return;
   }
-  setSheetStatus("Đang tải dữ liệu từ Google Sheets...");
+  setSheetStatus("Đang tải dữ liệu & tiến độ từ Google Sheets...");
   try {
     const res = await fetch(url, { method: "GET" });
     const data = await res.json();
@@ -1644,6 +1799,7 @@ async function syncFromSheet() {
 
     const newWords = data.words.map(item => {
       const prev = oldById.get(item.id) || oldByKey.get(`${item.group}|${item.term}|${item.meaning}`);
+      const hasSheetProgress = item.rating !== "" && item.rating !== undefined;
       return {
         id: item.id,
         group: item.group || "hsk1",
@@ -1655,10 +1811,10 @@ async function syncFromSheet() {
         ant: item.ant || "",
         example: item.example || "",
         definition: item.definition || "",
-        rating: prev ? prev.rating : null,
-        wrongCount: prev ? (prev.wrongCount || 0) : 0,
-        srsLevel: prev ? (prev.srsLevel || 0) : 0,
-        srsDue: prev ? (prev.srsDue || null) : null
+        rating: parseSheetRating(item.rating, prev ? prev.rating : null),
+        srsLevel: hasSheetProgress ? (Number(item.srsLevel) || 0) : (prev ? (prev.srsLevel || 0) : 0),
+        srsDue: hasSheetProgress ? (item.srsDue || null) : (prev ? (prev.srsDue || null) : null),
+        wrongCount: item.wrongCount !== "" && item.wrongCount !== undefined ? (Number(item.wrongCount) || 0) : (prev ? (prev.wrongCount || 0) : 0)
       };
     });
 
@@ -1667,13 +1823,42 @@ async function syncFromSheet() {
       g.parts = partsInGroup.length ? partsInGroup : ["Bài 1"];
     });
 
+    if (data.streak && typeof data.streak === "object") {
+      db.streak = data.streak;
+    }
+
     db.words = newWords;
     save();
     selectedPart = "all";
     refreshAll();
-    setSheetStatus(`✓ Đã đồng bộ ${newWords.length} từ từ Google Sheets lúc ${new Date().toLocaleTimeString("vi-VN")}.`);
+    const msg = `✓ Đã đồng bộ ${newWords.length} từ & tiến độ từ Google Sheets lúc ${new Date().toLocaleTimeString("vi-VN")}.`;
+    setSheetStatus(msg);
   } catch (err) {
     setSheetStatus("✕ Lỗi đồng bộ từ Sheet: " + err.message, true);
+    alert("Lỗi đồng bộ: " + err.message);
+  }
+}
+
+async function pushProgressQuick() {
+  const url = getSheetUrl();
+  if (!url) {
+    alert("Hãy vào tab ＋ Quản lý từ, dán link Web App Google Sheets và bấm 'Lưu link' trước.");
+    return;
+  }
+  setSheetStatus("Đang lưu toàn bộ từ & tiến độ lên Google Sheets...");
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "replaceAll", words: db.words, streak: db.streak || null })
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || "Lưu thất bại");
+    setSheetStatus(`✓ Đã lưu ${data.count} từ & tiến độ lên Google Sheets lúc ${new Date().toLocaleTimeString("vi-VN")}.`);
+    alert(`Đã lưu xong ${data.count} từ và toàn bộ tiến độ học lên Google Sheets!`);
+  } catch (err) {
+    setSheetStatus("✕ Lỗi khi lưu lên Sheet: " + err.message, true);
+    alert("Lỗi lưu lên Sheet: " + err.message);
   }
 }
 
@@ -1709,7 +1894,7 @@ async function pushAllToSheet() {
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "replaceAll", words: db.words })
+      body: JSON.stringify({ action: "replaceAll", words: db.words, streak: db.streak || null })
     });
     const data = await res.json();
     if (!data.ok) throw new Error(data.error || "Ghi dữ liệu thất bại");
@@ -1913,8 +2098,29 @@ Danh sách từ: `;
   alert("Đã copy mẫu Prompt! Bạn chỉ cần dán vào Gemini/ChatGPT rồi điền các từ mới gặp vào cuối.");
 }
 
+function initSwipeFlashcard() {
+  const card = document.getElementById("flashcard");
+  if (!card) return;
+  let sx = 0, sy = 0;
+  card.addEventListener("touchstart", e => {
+    sx = e.touches[0].clientX;
+    sy = e.touches[0].clientY;
+  }, { passive: true });
+  card.addEventListener("touchend", e => {
+    const ex = e.changedTouches[0].clientX;
+    const ey = e.changedTouches[0].clientY;
+    const dx = ex - sx;
+    const dy = ey - sy;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      if (dx < 0) nextCard();
+      else prevCard();
+    }
+  }, { passive: true });
+}
+
 loadStudyPrefs();
 initDrawPad();
+initSwipeFlashcard();
 applyTheme(localStorage.getItem("chineseHskTheme") || "dark");
 renderGroups();
 buildDeck();

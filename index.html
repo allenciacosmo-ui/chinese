@@ -101,8 +101,8 @@ body[data-theme="dark"] .pill{background:#233329;color:#b2c7b9}
 <body>
 <div class="wrap">
 <header>
- <div class="brand"><div class="logo">L</div><div><div class="eyebrow">Vocabulary learning workspace</div><h1>Legal English Studio</h1><p>CISG vocabulary · Flashcards & games</p></div></div>
- <nav class="tabs"><button class="tab active" id="tabStudy" onclick="setView('study')">▣ Học flashcard</button><button class="tab" id="tabGame" onclick="setView('game')">♟ Chơi game</button><button class="tab" id="tabExam" onclick="setView('exam')">📝 Luyện đề</button><button class="tab" id="tabStats" onclick="setView('stats')">📊 Thống kê</button><button class="tab" id="tabManage" onclick="setView('manage')">＋ Quản lý từ</button></nav><button class="secondary" id="themeToggle" onclick="toggleTheme()" title="Đổi giao diện">☾ Tối</button>
+ <div class="brand"><div class="logo">汉</div><div><div class="eyebrow">Vocabulary learning workspace</div><h1>Chinese HSK Studio</h1><p>HSK 1 · 2 · 3 · 5 · Flashcards & games</p></div></div>
+ <nav class="tabs"><button class="tab active" id="tabStudy" onclick="setView('study')">▣ Học flashcard</button><button class="tab" id="tabGame" onclick="setView('game')">♟ Chơi game</button><button class="tab" id="tabExam" onclick="setView('exam')">📝 Luyện đề</button><button class="tab" id="tabStats" onclick="setView('stats')">📊 Thống kê</button><button class="tab" id="tabManage" onclick="setView('manage')">＋ Quản lý từ</button></nav><button class="secondary" id="themeToggle" onclick="toggleTheme()" title="Đổi giao diện">☀ Sáng</button>
 </header>
 <div class="streak-bar" id="streakBar">
   <div class="streak-main">
@@ -112,13 +112,13 @@ body[data-theme="dark"] .pill{background:#233329;color:#b2c7b9}
   </div>
   <div class="sub" id="partGoalText">Học đủ 20 flashcard mỗi ngày để giữ chuỗi</div>
 </div>
-<section class="hero"><div><h2>Học theo nhóm, ôn theo cách của bạn.</h2><p>Chọn từng Part, ôn cả nhóm hoặc toàn bộ từ đã thêm. Dữ liệu được lưu trên trình duyệt của thiết bị này.</p></div><div class="stats"><div class="stat"><b id="totalStat">30</b><span>Tổng từ</span></div><div class="stat"><b id="groupStat">1</b><span>Nhóm đã tạo</span></div><div class="stat"><b id="knownStat">0</b><span>Đã biết</span></div></div></section>
+<section class="hero"><div><h2>Học theo cấp HSK, ôn theo cách của bạn.</h2><p>Chọn từng cấp HSK, từng bài hoặc ôn toàn bộ từ đã thêm. Dữ liệu được lưu trên trình duyệt của thiết bị này.</p></div><div class="stats"><div class="stat"><b id="totalStat">0</b><span>Tổng từ</span></div><div class="stat"><b id="groupStat">4</b><span>Nhóm HSK</span></div><div class="stat"><b id="knownStat">0</b><span>Đã biết</span></div></div></section>
 <section class="groups" id="groupCards"></section>
 <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:-5px 0 15px">
   <div style="display:flex;gap:8px;align-items:center">
-    <label for="partFilter" style="margin:0;white-space:nowrap">Ôn theo Part:</label>
+    <label for="partFilter" style="margin:0;white-space:nowrap">Ôn theo Bài:</label>
     <select id="partFilter" style="max-width:230px" onchange="selectPart(this.value)">
-      <option value="all">Tất cả Part trong phạm vi</option>
+      <option value="all">Tất cả Bài trong phạm vi</option>
     </select>
   </div>
   <div style="display:flex;gap:8px;align-items:center">
@@ -132,17 +132,17 @@ body[data-theme="dark"] .pill{background:#233329;color:#b2c7b9}
   </div>
 </div>
 <section id="studyView" class="panel">
- <div class="panel-head"><div><h3>Chế độ học · Flashcards</h3><div class="sub" id="studySubtitle">Ôn từ vựng theo nhóm đã chọn</div></div><span class="pill" id="studyCounter">1 / 30</span></div>
+ <div class="panel-head"><div><h3>Chế độ học · Flashcards</h3><div class="sub" id="studySubtitle">Ôn từ vựng theo nhóm đã chọn</div></div><span class="pill" id="studyCounter">0 / 0</span></div>
  <div class="study-layout"><div>
-  <div class="flashcard" id="flashcard" onclick="flipCard()" tabindex="0" role="button" aria-label="Lật thẻ"><span class="hint">NHẤN ĐỂ LẬT ↻</span><div class="term" id="frontTerm"></div><div class="hidden" id="backContent"><div class="meaning" id="backMeaning"></div><div class="detail" id="synonyms"></div><div class="detail" id="antonyms"></div><div class="example" id="example"></div></div><div class="sub" id="tapHint">Nhấn vào thẻ để xem nghĩa, đồng/trái nghĩa và ví dụ</div></div>
+  <div class="flashcard" id="flashcard" onclick="flipCard()" tabindex="0" role="button" aria-label="Lật thẻ"><span class="hint">NHẤN ĐỂ LẬT ↻</span><div class="term" id="frontTerm"></div><div class="hidden" id="backContent"><div class="pinyin" id="backPinyin"></div><div class="meaning" id="backMeaning"></div><div class="detail" id="synonyms"></div><div class="detail" id="antonyms"></div><div class="example" id="example"></div></div><div class="sub" id="tapHint">Nhấn vào thẻ để xem Pinyin, nghĩa, ghi chú và ví dụ</div></div>
   <div class="controls"><div class="left"><button class="secondary" onclick="prevCard()">← Trước</button><button class="secondary" onclick="nextCard()">Tiếp →</button></div><div class="right"><button class="danger" onclick="rateCard(false)">× Chưa thuộc</button><button onclick="rateCard(true)">✓ Đã thuộc</button></div></div>
- </div><aside class="sidebox"><h4>Tiến độ ôn tập</h4><div class="progress"><span id="studyProgress"></span></div><p id="progressText">0 / 30 từ đã đánh dấu đã thuộc</p><p>Thẻ được xáo trộn theo nhóm đang chọn. Bạn có thể lật thẻ, đánh dấu mức độ nhớ và quay lại bất cứ lúc nào.</p><button class="secondary" style="width:100%;margin-top:8px" onclick="shuffleCards()">Xáo trộn thẻ</button><button class="ghost" style="width:100%;margin-top:8px" onclick="resetRatings()">Xóa tiến độ nhóm này</button></aside></div>
+ </div><aside class="sidebox"><h4>Tiến độ ôn tập</h4><div class="progress"><span id="studyProgress"></span></div><p id="progressText">0 / 0 từ đã đánh dấu đã thuộc</p><p>Thẻ được xáo trộn theo nhóm đang chọn. Bạn có thể lật thẻ, đánh dấu mức độ nhớ và quay lại bất cứ lúc nào.</p><button class="secondary" style="width:100%;margin-top:8px" onclick="shuffleCards()">Xáo trộn thẻ</button><button class="ghost" style="width:100%;margin-top:8px" onclick="resetRatings()">Xóa tiến độ nhóm này</button></aside></div>
 </section>
 <section id="statsView" class="panel hidden">
   <div class="panel-head">
     <div>
       <h3>Thống kê học tập</h3>
-      <div class="sub">Biểu đồ trực quan theo phạm vi Nhóm & Part đang chọn</div>
+      <div class="sub">Biểu đồ trực quan theo phạm vi HSK & Bài đang chọn</div>
     </div>
     <span class="pill" id="statsDailyPill">Hôm nay: 0 / 20 thẻ</span>
   </div>
@@ -154,7 +154,7 @@ body[data-theme="dark"] .pill{background:#233329;color:#b2c7b9}
       <div class="donut-wrap" id="donutStats"></div>
     </div>
     <div class="stat-card">
-      <h4>Tiến độ từng Nhóm & Part</h4>
+      <h4>Tiến độ từng cấp HSK & Bài</h4>
       <div class="sub" style="margin-bottom:12px">Xanh: Đã thuộc · Đỏ: Chưa thuộc · Xám: Chưa học</div>
       <div class="part-grid" id="breakdownStats"></div>
     </div>
@@ -190,27 +190,26 @@ body[data-theme="dark"] .pill{background:#233329;color:#b2c7b9}
     <option value="30">30 câu</option>
   </select>
 </div>
- <div class="modebar"><button class="active" data-mode="match" onclick="chooseMode('match',this)">Word Match</button><button data-mode="guess" onclick="chooseMode('guess',this)">Guess the Word</button><button data-mode="fill" onclick="chooseMode('fill',this)">Fill in the Blank</button><button data-mode="prep" onclick="chooseMode('prep',this)">Preposition Blank</button><button data-mode="legal" onclick="chooseMode('legal',this)">Legal Context</button><button data-mode="envi" onclick="chooseMode('envi',this)">English → Vietnamese</button>
-<button data-mode="vien" onclick="chooseMode('vien',this)">Vietnamese → English</button></div> 
- 
- <div class="sub" id="gameModeDesc">Ghép thuật ngữ tiếng Anh với nghĩa tiếng Việt.</div>
+ <div class="modebar"><button class="active" data-mode="match" onclick="chooseMode('match',this)">Ghép từ</button><button data-mode="pinyin" onclick="chooseMode('pinyin',this)">Đọc Pinyin</button><button data-mode="guess" onclick="chooseMode('guess',this)">Đoán Hán tự</button><button data-mode="fill" onclick="chooseMode('fill',this)">Điền vào câu</button><button data-mode="context" onclick="chooseMode('context',this)">Ngữ cảnh</button><button data-mode="zhvi" onclick="chooseMode('zhvi',this)">Trung → Việt</button><button data-mode="vizh" onclick="chooseMode('vizh',this)">Việt → Trung</button></div>
+
+ <div class="sub" id="gameModeDesc">Ghép chữ Hán với nghĩa tiếng Việt.</div>
  <div id="gameArea"></div>
 </section>
 <section id="examView" class="panel hidden">
   <div class="panel-head">
     <div>
-      <h3>Luyện đề · Legal Clause Translation (Phần 3 đề thi)</h3>
-      <div class="sub">Dịch câu/điều khoản 2 chiều & tự động soi từ khóa, giới từ và Modal Verbs</div>
+      <h3>Luyện đề · Dịch câu tiếng Trung (HSK)</h3>
+      <div class="sub">Dịch câu 2 chiều Trung–Việt & tự động kiểm tra từ khóa trọng tâm</div>
     </div>
-    <span class="pill" id="trProgressPill">0 / 15 câu đạt</span>
+    <span class="pill" id="trProgressPill">0 / 0 câu đạt</span>
   </div>
   <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:16px">
     <div style="min-width:250px;flex:1;max-width:340px">
       <label for="trModeSelect" style="margin-top:0">Chế độ luyện dịch (5 câu/lượt)</label>
       <select id="trModeSelect" onchange="startTranslationSession()">
-        <option value="mix">Hỗn hợp 2 chiều (Anh–Việt & Việt–Anh)</option>
-        <option value="en-vi">Chỉ Anh → Việt</option>
-        <option value="vi-en">Chỉ Việt → Anh</option>
+        <option value="mix">Hỗn hợp 2 chiều (Trung–Việt & Việt–Trung)</option>
+        <option value="zh-vi">Chỉ Trung → Việt</option>
+        <option value="vi-zh">Chỉ Việt → Trung</option>
         <option value="retry">Ôn lại các câu “Cần luyện lại”</option>
       </select>
     </div>
@@ -219,22 +218,22 @@ body[data-theme="dark"] .pill{background:#233329;color:#b2c7b9}
   <div id="examArea"></div>
 </section>
 <section id="manageView" class="panel hidden">
- <div class="panel-head"><div><h3>Quản lý bộ từ vựng</h3><div class="sub">Thêm Nhóm 2 (Part 4–6) hoặc các nhóm tiếp theo mà không làm mất Nhóm 1.</div></div></div>
- <div class="formgrid"><div><label for="newGroupName">Tên nhóm mới</label><input id="newGroupName" placeholder="Ví dụ: Nhóm 2"></div><div><label for="newParts">Các Part</label><input id="newParts" placeholder="Ví dụ: Part 4–Part 6"></div></div>
- <p class="notice">Tạo nhóm trước, sau đó thêm từng từ vào nhóm và Part tương ứng.</p><button onclick="createGroup()">＋ Tạo nhóm</button>
+ <div class="panel-head"><div><h3>Quản lý bộ từ vựng</h3><div class="sub">Quản lý 4 nhóm HSK 1, HSK 2, HSK 3, HSK 5 hoặc tạo thêm nhóm/bài mới.</div></div></div>
+ <div class="formgrid"><div><label for="newGroupName">Tên nhóm mới</label><input id="newGroupName" placeholder="Ví dụ: HSK 4"></div><div><label for="newParts">Các Bài / Chủ đề</label><input id="newParts" placeholder="Ví dụ: Bài 1, Bài 2, Bài 3"></div></div>
+ <p class="notice">Tạo nhóm trước (hoặc chọn HSK 1, HSK 2, HSK 3, HSK 5 bên dưới), sau đó thêm từng từ vào nhóm và Bài tương ứng.</p><button onclick="createGroup()">＋ Tạo nhóm</button>
  <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
- <h3 style="font-size:16px">Thêm từ vựng</h3>
- <div class="formgrid"><div><label>Nhóm</label><select id="entryGroup"></select></div><div><label>Part</label><input id="entryPart" placeholder="Ví dụ: Part 4"></div></div>
- <label>Từ / cụm từ tiếng Anh</label><input id="entryTerm" placeholder="e.g. Burden of proof">
- <label>Nghĩa tiếng Việt</label><input id="entryMeaning" placeholder="Nghĩa tiếng Việt">
- <div class="formgrid"><div><label>Đồng nghĩa (cách nhau bằng dấu phẩy)</label><input id="entrySyn" placeholder="Synonym 1, Synonym 2"></div><div><label>Trái nghĩa (cách nhau bằng dấu phẩy)</label><input id="entryAnt" placeholder="Antonym 1, Antonym 2"></div></div>
- <label>Câu ví dụ tiếng Anh</label><input id="entryExample" placeholder="The party bears the burden of proof.">
- <label>Định nghĩa / gợi ý cho game (tiếng Anh)</label><input id="entryDefinition" placeholder="The obligation to prove a fact in legal proceedings.">
+ <h3 style="font-size:16px">Thêm từ vựng tiếng Trung</h3>
+ <div class="formgrid"><div><label>Nhóm HSK</label><select id="entryGroup"></select></div><div><label>Bài / Chủ đề</label><input id="entryPart" placeholder="Ví dụ: Bài 1"></div></div>
+ <div class="formgrid"><div><label>Chữ Hán (Từ vựng)</label><input id="entryTerm" placeholder="Ví dụ: 学习"></div><div><label>Pinyin (Phiên âm)</label><input id="entryPinyin" placeholder="Ví dụ: xuéxí"></div></div>
+ <label>Nghĩa tiếng Việt</label><input id="entryMeaning" placeholder="Ví dụ: Học tập">
+ <div class="formgrid"><div><label>Đồng nghĩa / Âm Hán Việt (tùy chọn)</label><input id="entrySyn" placeholder="Ví dụ: học tập (tùy chọn)"></div><div><label>Trái nghĩa (tùy chọn)</label><input id="entryAnt" placeholder="Ví dụ: 休息 (tùy chọn)"></div></div>
+ <label>Câu ví dụ tiếng Trung</label><input id="entryExample" placeholder="Ví dụ: 我每天学习中文。">
+ <label>Ghi chú / giải thích ngữ cảnh (cho game)</label><input id="entryDefinition" placeholder="Ví dụ: Động từ chỉ việc học kiến thức hoặc kỹ năng.">
  <div style="margin-top:14px"><button onclick="addWord()">Lưu từ vựng</button> <button class="secondary" onclick="exportData()">Xuất dữ liệu JSON</button><button class="secondary" onclick="document.getElementById('importFile').click()">Nhập dữ liệu JSON</button><input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importData(event)"></div>
  <div class="notice">Lưu ý: dữ liệu được lưu cục bộ trong trình duyệt. Hãy xuất JSON để sao lưu hoặc chuyển sang máy khác.</div>
  <hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><h3 style="font-size:16px">Từ trong phạm vi đang chọn</h3><div class="list" id="wordList"></div>
 </section>
-<footer class="notice" style="text-align:center;margin-top:24px">Legal English Studio · Bản chạy độc lập, không cần internet.</footer>
+<footer class="notice" style="text-align:center;margin-top:24px">Chinese HSK Studio · Bản chạy độc lập, không cần internet.</footer>
 </div>
 <script>
 const initial=[

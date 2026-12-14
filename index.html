@@ -374,16 +374,35 @@ let selectedGroup = "hsk1",
   gameDone = false,
   wrongWords = [];
 
+const SRS_INTERVALS = [1, 3, 7, 15, 30, 60];
+
+function addDaysKey(days) {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
+function isWordDue(w) {
+  if (w.rating === false) return true;
+  if (w.rating === true) return !w.srsDue || w.srsDue <= todayKey();
+  return false;
+}
+
 function groupWords() {
-  return db.words
+  const list = db.words
     .filter(w => selectedGroup === "all" || w.group === selectedGroup)
     .filter(w => selectedPart === "all" || w.part === selectedPart)
     .filter(w => {
+      if (selectedStatus === "due") return isWordDue(w);
       if (selectedStatus === "unlearned") return w.rating !== true;
       if (selectedStatus === "hard") return w.rating === false;
       if (selectedStatus === "known") return w.rating === true;
       return true;
     });
+  if (selectedStatus === "due") {
+    list.sort((a, b) => (a.rating === false ? 0 : 1) - (b.rating === false ? 0 : 1));
+  }
+  return list;
 }
 
 function selectStatus(s) {
@@ -460,12 +479,26 @@ function renderCard() {
   let subLabel = (selectedGroup === "all" ? "Toàn bộ từ vựng" : db.groups.find(g => g.id === selectedGroup)?.name) + " · " + (selectedPart === "all" ? "Tất cả Bài" : selectedPart);
   document.getElementById("studySubtitle").textContent = subLabel;
 
+  const scopeDueCount = db.words
+    .filter(x => selectedGroup === "all" || x.group === selectedGroup)
+    .filter(x => selectedPart === "all" || x.part === selectedPart)
+    .filter(isWordDue).length;
+  const srsSumEl = document.getElementById("srsSummaryText");
+  if (srsSumEl) srsSumEl.textContent = `⏰ Đến hạn ôn hôm nay: ${scopeDueCount} từ`;
+
   let w = deck[cardIndex];
+  const frontPy = document.getElementById("frontPinyin");
+  const srsBadge = document.getElementById("cardSrsBadge");
+  const exBtn = document.getElementById("speakExBtn");
+
   if (!w) {
-    document.getElementById("frontTerm").textContent = "Chưa có từ trong phạm vi này.";
+    document.getElementById("frontTerm").textContent = selectedStatus === "due" ? "Hôm nay không còn từ nào đến hạn ôn!" : "Chưa có từ trong phạm vi này.";
+    if (frontPy) frontPy.classList.add("hidden");
+    if (srsBadge) srsBadge.textContent = "Trống";
+    if (exBtn) exBtn.classList.add("hidden");
     document.getElementById("backContent").classList.add("hidden");
     document.getElementById("tapHint").classList.remove("hidden");
-    document.getElementById("tapHint").textContent = "Vào mục ＋ Quản lý từ hoặc nạp bộ từ vựng để bắt đầu học.";
+    document.getElementById("tapHint").textContent = selectedStatus === "due" ? "Tuyệt vời! Bạn có thể đổi bộ lọc Mức độ để học từ mới." : "Vào mục ＋ Quản lý từ hoặc nạp bộ từ vựng để bắt đầu học.";
     document.getElementById("studyCounter").textContent = "0 / 0";
     document.getElementById("studyProgress").style.width = "0%";
     document.getElementById("progressText").textContent = "0 / 0 từ đã đánh dấu đã thuộc";
@@ -474,9 +507,22 @@ function renderCard() {
 
   document.getElementById("tapHint").textContent = "Nhấn vào thẻ để xem Pinyin, nghĩa, ghi chú và ví dụ";
   document.getElementById("frontTerm").textContent = w.term;
+
+  if (frontPy) {
+    frontPy.textContent = w.pinyin || "";
+    frontPy.classList.toggle("hidden", !(studyPrefs.showFrontPinyin && w.pinyin));
+  }
+  if (srsBadge) {
+    if (w.rating === null) srsBadge.textContent = "Từ mới";
+    else if (w.rating === false) srsBadge.textContent = "Cần ôn ngay ×";
+    else if (w.srsDue) srsBadge.textContent = w.srsDue <= todayKey() ? "Đến hạn ôn ⏰" : `Ôn lại: ${w.srsDue}`;
+    else srsBadge.textContent = "Đã thuộc ✓";
+  }
+  if (exBtn) exBtn.classList.toggle("hidden", !w.example);
+
   const pyEl = document.getElementById("backPinyin");
   pyEl.textContent = w.pinyin || "";
-  pyEl.classList.toggle("hidden", !w.pinyin);
+  pyEl.classList.toggle("hidden", !w.pinyin || (studyPrefs.showFrontPinyin && !flipped));
   document.getElementById("backMeaning").textContent = w.meaning;
   document.getElementById("synonyms").innerHTML = "<b>Đồng nghĩa / Ghi chú:</b> " + (w.syn || "—").split(";").join(", ");
   document.getElementById("antonyms").innerHTML = "<b>Trái nghĩa:</b> " + (w.ant || "—").split(";").join(", ");
@@ -489,9 +535,29 @@ function renderCard() {
   document.getElementById("progressText").textContent = known + " / " + deck.length + " từ đã đánh dấu đã thuộc";
 }
 
-function flipCard() { if (!deck.length) return; flipped = !flipped; renderCard(); }
-function nextCard() { if (!deck.length) return; cardIndex = (cardIndex + 1) % deck.length; flipped = false; renderCard(); }
-function prevCard() { if (!deck.length) return; cardIndex = (cardIndex - 1 + deck.length) % deck.length; flipped = false; renderCard(); }
+function flipCard() {
+  if (!deck.length) return;
+  flipped = !flipped;
+  renderCard();
+}
+
+function nextCard() {
+  if (!deck.length) return;
+  cardIndex = (cardIndex + 1) % deck.length;
+  flipped = false;
+  clearDrawPad();
+  renderCard();
+  if (studyPrefs.autoSpeak) speakTerm();
+}
+
+function prevCard() {
+  if (!deck.length) return;
+  cardIndex = (cardIndex - 1 + deck.length) % deck.length;
+  flipped = false;
+  clearDrawPad();
+  renderCard();
+  if (studyPrefs.autoSpeak) speakTerm();
+}
 
 function todayKey() {
   const d = new Date();
@@ -703,6 +769,14 @@ function rateCard(v) {
   let w = deck[cardIndex];
   let ref = db.words.find(x => x.id === w.id);
   ref.rating = v;
+  if (v) {
+    const nextLvl = Math.min(SRS_INTERVALS.length, (ref.srsLevel || 0) + 1);
+    ref.srsLevel = nextLvl;
+    ref.srsDue = addDaysKey(SRS_INTERVALS[nextLvl - 1]);
+  } else {
+    ref.srsLevel = 0;
+    ref.srsDue = todayKey();
+  }
   checkDailyStreakCompletion(ref);
   save();
   renderGroups();
@@ -712,20 +786,29 @@ function rateCard(v) {
 
 function shuffleCards() { deck.sort(() => Math.random() - .5); cardIndex = 0; flipped = false; renderCard(); }
 function resetRatings() {
-  if (!confirm("Xóa trạng thái đã thuộc/chưa thuộc của các từ trong phạm vi này?")) return;
-  groupWords().forEach(w => { let x = db.words.find(z => z.id === w.id); x.rating = null; });
+  if (!confirm("Xóa trạng thái đã thuộc/chưa thuộc và lịch ôn SRS của các từ trong phạm vi này?")) return;
+  groupWords().forEach(w => {
+    let x = db.words.find(z => z.id === w.id);
+    x.rating = null;
+    x.srsLevel = 0;
+    x.srsDue = null;
+  });
   save(); buildDeck(); renderGroups(); renderStreakAndStats();
 }
 
 const descriptions = {
   match: "Ghép chữ Hán với nghĩa tiếng Việt.",
   pinyin: "Nhìn chữ Hán và chọn phiên âm Pinyin chính xác.",
+  listen: "Nghe phát âm tiếng Trung và chọn đúng chữ Hán.",
+  speed: "Ghép nhanh từng cặp Chữ Hán ↔ Nghĩa tiếng Việt theo thời gian.",
   guess: "Đọc gợi ý / Pinyin / nghĩa để đoán đúng chữ Hán.",
   fill: "Điền từ tiếng Trung còn thiếu vào câu ví dụ.",
   context: "Đọc ngữ cảnh / giải thích và chọn chữ Hán phù hợp.",
   zhvi: "Nhìn chữ Hán và gõ nghĩa tiếng Việt.",
   vizh: "Nhìn nghĩa tiếng Việt và gõ chữ Hán hoặc Pinyin."
 };
+
+let speedState = { rounds: [], roundIdx: 0, left: [], right: [], selLeft: null, selRight: null, matched: new Set(), startTime: 0, totalPairs: 0 };
 
 function chooseMode(m) {
   mode = m;
@@ -762,20 +845,158 @@ function startGame(customWords = null) {
   const words = customWords ? shuffle(customWords) : pickSmartWords(pool, Math.min(requested, pool.length));
 
   wrongWords = [];
-  gameQuestions = words.map(w => makeQuestion(w, distractorPool));
   gameIndex = 0;
   gameScore = 0;
   gameAnswered = false;
   gameDone = false;
-
   document.getElementById("gameModeDesc").textContent = descriptions[mode];
+
+  if (mode === "speed") {
+    startSpeedMode(words);
+    return;
+  }
+
+  gameQuestions = words.map(w => makeQuestion(w, distractorPool));
   renderGame();
+}
+
+function startSpeedMode(words) {
+  const unique = [];
+  const seen = new Set();
+  words.forEach(w => {
+    if (!seen.has(w.term)) { seen.add(w.term); unique.push(w); }
+  });
+
+  const rounds = [];
+  for (let i = 0; i < unique.length; i += 5) {
+    const slice = unique.slice(i, i + 5);
+    if (slice.length >= 2) rounds.push(slice);
+  }
+  speedState = {
+    rounds,
+    roundIdx: 0,
+    left: [],
+    right: [],
+    selLeft: null,
+    selRight: null,
+    matched: new Set(),
+    startTime: Date.now(),
+    totalPairs: rounds.reduce((s, r) => s + r.length, 0)
+  };
+  loadSpeedRound();
+}
+
+function loadSpeedRound() {
+  const area = document.getElementById("gameArea");
+  const round = speedState.rounds[speedState.roundIdx];
+  document.getElementById("gameScore").textContent = gameScore + " / " + (speedState.totalPairs * 10);
+
+  if (!round) {
+    area.innerHTML = '<p class="muted">Cần ít nhất 2 từ trong phạm vi hiện tại để chơi Ghép tốc độ.</p>';
+    return;
+  }
+  speedState.left = shuffle(round);
+  speedState.right = shuffle(round);
+  speedState.selLeft = null;
+  speedState.selRight = null;
+  speedState.matched = new Set();
+  renderSpeedBoard();
+}
+
+function renderSpeedBoard() {
+  const area = document.getElementById("gameArea");
+  document.getElementById("gameScore").textContent = gameScore + " / " + (speedState.totalPairs * 10);
+
+  if (gameDone) {
+    const sec = ((Date.now() - speedState.startTime) / 1000).toFixed(1);
+    const wrongBtn = wrongWords.length
+      ? `<button class="danger" style="margin-left:8px" onclick="reviewWrongWords()">↻ Ôn lại ${wrongWords.length} từ vừa sai</button>`
+      : "";
+    area.innerHTML = `
+      <div class="quiz-question" style="text-align:center">
+        <div style="font-size:38px">⚡</div>
+        <h2 style="margin:4px">${gameScore} / ${speedState.totalPairs * 10}</h2>
+        <p class="muted">Hoàn thành trong <b>${sec} giây</b>! ${wrongWords.length ? `Có ${wrongWords.length} từ ghép nhầm.` : "Chuẩn xác tuyệt đối!"}</p>
+        <div style="margin-top:12px"><button onclick="startGame()">Chơi lượt mới</button>${wrongBtn}</div>
+      </div>`;
+    return;
+  }
+
+  area.innerHTML = `
+    <div class="sub" style="margin-top:14px">Lượt ${speedState.roundIdx + 1} / ${speedState.rounds.length} · Chọn 1 chữ Hán bên trái và 1 nghĩa bên phải</div>
+    <div class="speed-grid">
+      <div class="speed-col">
+        ${speedState.left.map(w => `
+          <button class="speed-card ${speedState.matched.has(w.id) ? "matched" : speedState.selLeft === w.id ? "selected" : ""}"
+            id="spL_${w.id}" ${speedState.matched.has(w.id) ? "disabled" : ""}
+            onclick="pickSpeed('L','${w.id}')">${esc(w.term)}</button>
+        `).join("")}
+      </div>
+      <div class="speed-col">
+        ${speedState.right.map(w => `
+          <button class="speed-card ${speedState.matched.has(w.id) ? "matched" : speedState.selRight === w.id ? "selected" : ""}"
+            id="spR_${w.id}" ${speedState.matched.has(w.id) ? "disabled" : ""}
+            onclick="pickSpeed('R','${w.id}')">${esc(w.meaning)}</button>
+        `).join("")}
+      </div>
+    </div>`;
+}
+
+function pickSpeed(side, id) {
+  if (speedState.matched.has(id)) return;
+  if (side === "L") speedState.selLeft = id;
+  else speedState.selRight = id;
+
+  if (speedState.selLeft && speedState.selRight) {
+    const lId = speedState.selLeft;
+    const rId = speedState.selRight;
+    if (lId === rId) {
+      speedState.matched.add(lId);
+      gameScore += 10;
+      speedState.selLeft = null;
+      speedState.selRight = null;
+      const round = speedState.rounds[speedState.roundIdx];
+      if (speedState.matched.size >= round.length) {
+        if (speedState.roundIdx < speedState.rounds.length - 1) {
+          renderSpeedBoard();
+          setTimeout(() => { speedState.roundIdx++; loadSpeedRound(); }, 380);
+          return;
+        } else {
+          gameDone = true;
+        }
+      }
+      renderSpeedBoard();
+    } else {
+      const lEl = document.getElementById("spL_" + lId);
+      const rEl = document.getElementById("spR_" + rId);
+      if (lEl) lEl.classList.add("wrong");
+      if (rEl) rEl.classList.add("wrong");
+      const wObj = speedState.left.find(x => x.id === lId);
+      recordWrong(wObj);
+      speedState.selLeft = null;
+      speedState.selRight = null;
+      setTimeout(() => renderSpeedBoard(), 420);
+    }
+    return;
+  }
+  renderSpeedBoard();
 }
 
 function makeQuestion(w, pool) {
   let distractors = shuffle(pool.filter(x => x.id !== w.id && x.term.toLowerCase() !== w.term.toLowerCase())).slice(0, 3);
   let options = shuffle([w, ...distractors]);
   let answer = options.findIndex(x => x.id === w.id);
+
+  if (mode === "listen") {
+    return {
+      word: w,
+      type: "listen",
+      prompt: "Nghe phát âm và chọn đúng chữ Hán:",
+      options: options.map(x => x.term),
+      answer,
+      explain: `${w.term} (${w.pinyin || "—"}) = ${w.meaning}`
+    };
+  }
 
   if (mode === "zhvi") {
     return {
@@ -912,16 +1133,23 @@ function renderGame() {
       </div>
     `;
 
+  const listenBtn = q.type === "listen"
+    ? `<div style="margin-top:10px"><button type="button" class="secondary" onclick="speakChinese(gameQuestions[gameIndex].word.term)">🔊 Nghe lại phát âm</button></div>`
+    : "";
+
   area.innerHTML = `
     <div class="sub" style="margin-top:18px">Câu ${gameIndex + 1} / ${gameQuestions.length}</div>
     <div class="progress"><span style="width:${gameIndex / gameQuestions.length * 100}%"></span></div>
-    <div class="quiz-question">${esc(q.prompt)}</div>
+    <div class="quiz-question">${esc(q.prompt)}${listenBtn}</div>
     ${content}
     <div id="feedback"></div>
     <div style="display:flex;justify-content:flex-end;margin-top:14px">
       <button id="nextGame" disabled onclick="advanceGame()">Câu tiếp theo →</button>
     </div>`;
 
+  if (q.type === "listen" && view === "game" && !gameAnswered) {
+    speakChinese(q.word.term);
+  }
   if (q.type === "text") {
     const inp = document.getElementById("textAnswer");
     if (inp) inp.focus();
@@ -1035,6 +1263,22 @@ function createGroup() {
   alert("Đã tạo " + name + ". Bạn có thể thêm từ ở biểu mẫu bên dưới.");
 }
 
+let editingWordId = null;
+
+async function silentSyncReplaceAll() {
+  const url = getSheetUrl();
+  if (!url) return;
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "replaceAll", words: db.words })
+    });
+    const data = await res.json();
+    if (data.ok) setSheetStatus(`✓ Đã cập nhật thay đổi lên Google Sheets (${data.count} từ).`);
+  } catch (e) {}
+}
+
 function addWord() {
   let group = document.getElementById("entryGroup").value,
     part = document.getElementById("entryPart").value.trim(),
@@ -1049,7 +1293,29 @@ function addWord() {
   let g = db.groups.find(x => x.id === group);
   if (part && !g.parts.includes(part)) g.parts.push(part);
 
-  db.words.push({
+  if (editingWordId) {
+    const w = db.words.find(x => x.id === editingWordId);
+    if (w) {
+      w.group = group;
+      w.part = part || g.parts[0];
+      w.term = term;
+      w.pinyin = pinyin;
+      w.meaning = meaning;
+      w.syn = document.getElementById("entrySyn").value.trim();
+      w.ant = document.getElementById("entryAnt").value.trim();
+      w.example = document.getElementById("entryExample").value.trim();
+      w.definition = document.getElementById("entryDefinition").value.trim();
+    }
+    editingWordId = null;
+    save();
+    ["entryTerm", "entryPinyin", "entryMeaning", "entrySyn", "entryAnt", "entryExample", "entryDefinition"].forEach(id => document.getElementById(id).value = "");
+    refreshAll();
+    silentSyncReplaceAll();
+    alert("Đã cập nhật từ vựng.");
+    return;
+  }
+
+  const newWord = {
     id: "w_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
     group,
     part: part || g.parts[0],
@@ -1061,11 +1327,41 @@ function addWord() {
     example: document.getElementById("entryExample").value.trim(),
     definition: document.getElementById("entryDefinition").value.trim(),
     rating: null
-  });
+  };
+
+  db.words.push(newWord);
   save();
   ["entryTerm", "entryPinyin", "entryMeaning", "entrySyn", "entryAnt", "entryExample", "entryDefinition"].forEach(id => document.getElementById(id).value = "");
   refreshAll();
+  appendWordToSheet(newWord);
   alert("Đã lưu từ vựng.");
+}
+
+function editWord(id) {
+  const w = db.words.find(x => x.id === id);
+  if (!w) return;
+  editingWordId = id;
+  document.getElementById("entryGroup").value = w.group;
+  document.getElementById("entryPart").value = w.part || "";
+  document.getElementById("entryTerm").value = w.term || "";
+  document.getElementById("entryPinyin").value = w.pinyin || "";
+  document.getElementById("entryMeaning").value = w.meaning || "";
+  document.getElementById("entrySyn").value = w.syn || "";
+  document.getElementById("entryAnt").value = w.ant || "";
+  document.getElementById("entryExample").value = w.example || "";
+  document.getElementById("entryDefinition").value = w.definition || "";
+  document.getElementById("entryTerm").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function deleteWord(id) {
+  const w = db.words.find(x => x.id === id);
+  if (!w) return;
+  if (!confirm(`Xóa từ “${w.term}” (${w.meaning}) khỏi kho?`)) return;
+  db.words = db.words.filter(x => x.id !== id);
+  if (editingWordId === id) editingWordId = null;
+  save();
+  refreshAll();
+  silentSyncReplaceAll();
 }
 
 function renderManage() {
@@ -1073,10 +1369,40 @@ function renderManage() {
   sel.innerHTML = db.groups.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join("");
   if (selectedGroup !== "all" && db.groups.some(g => g.id === selectedGroup)) sel.value = selectedGroup;
 
+  const q = (document.getElementById("manageSearch")?.value || "").trim().toLowerCase();
   let words = groupWords();
-  document.getElementById("wordList").innerHTML = words.length
-    ? words.map(w => `<div class="wordrow"><div><b>${esc(w.term)}</b> ${w.pinyin ? `<span class="muted">[${esc(w.pinyin)}]</span>` : ""}<small>${esc(w.part)} · ${esc(w.meaning)}</small></div><span class="pill">${esc(db.groups.find(g => g.id === w.group)?.name || "")}</span></div>`).join("")
-    : '<p class="muted">Chưa có từ trong phạm vi này.</p>';
+  if (q) {
+    words = words.filter(w =>
+      (w.term || "").toLowerCase().includes(q) ||
+      (w.pinyin || "").toLowerCase().includes(q) ||
+      (w.meaning || "").toLowerCase().includes(q)
+    );
+  }
+
+  const totalFound = words.length;
+  const shown = q ? words.slice(0, 200) : words.slice(0, 120);
+  const noteEl = document.getElementById("manageCountNote");
+  if (noteEl) {
+    noteEl.textContent = totalFound > shown.length
+      ? `Đang hiện ${shown.length} / ${totalFound} từ (gõ vào ô tìm kiếm ở trên để lọc nhanh).`
+      : `Tổng: ${totalFound} từ trong phạm vi.`;
+  }
+
+  document.getElementById("wordList").innerHTML = shown.length
+    ? shown.map(w => `
+      <div class="wordrow">
+        <div style="min-width:0;flex:1">
+          <b>${esc(w.term)}</b> ${w.pinyin ? `<span class="muted">[${esc(w.pinyin)}]</span>` : ""}
+          <small>${esc(db.groups.find(g => g.id === w.group)?.name || "")} · ${esc(w.part)} · ${esc(w.meaning)}</small>
+        </div>
+        <div class="word-actions">
+          <button type="button" class="secondary mini-btn" onclick="speakChinese('${esc(w.term).replace(/'/g, "\\'")}')">🔊</button>
+          <button type="button" class="secondary mini-btn" onclick="editWord('${esc(w.id)}')">✎</button>
+          <button type="button" class="danger mini-btn" onclick="deleteWord('${esc(w.id)}')">🗑</button>
+        </div>
+      </div>
+    `).join("")
+    : '<p class="muted">Không tìm thấy từ phù hợp.</p>';
 }
 
 function refreshAll() {
@@ -1122,11 +1448,130 @@ function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
-document.addEventListener("keydown", e => {
-  if (view === "study" && e.code === "Space" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
-    e.preventDefault();
-    flipCard();
+let studyPrefs = { autoSpeak: false, slowSpeak: false, showFrontPinyin: false };
+
+function loadStudyPrefs() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("chineseHskPrefs") || "null");
+    if (saved) studyPrefs = { ...studyPrefs, ...saved };
+  } catch (e) {}
+  const a = document.getElementById("autoSpeakToggle");
+  const s = document.getElementById("slowSpeakToggle");
+  const p = document.getElementById("showFrontPinyinToggle");
+  if (a) a.checked = !!studyPrefs.autoSpeak;
+  if (s) s.checked = !!studyPrefs.slowSpeak;
+  if (p) p.checked = !!studyPrefs.showFrontPinyin;
+}
+
+function saveStudyPrefs() {
+  studyPrefs.autoSpeak = !!document.getElementById("autoSpeakToggle")?.checked;
+  studyPrefs.slowSpeak = !!document.getElementById("slowSpeakToggle")?.checked;
+  studyPrefs.showFrontPinyin = !!document.getElementById("showFrontPinyinToggle")?.checked;
+  localStorage.setItem("chineseHskPrefs", JSON.stringify(studyPrefs));
+}
+
+function speakChinese(text) {
+  if (!("speechSynthesis" in window)) {
+    alert("Trình duyệt này chưa hỗ trợ đọc giọng nói.");
+    return;
   }
+  const clean = String(text || "")
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/（[^）]*）/g, " ")
+    .replace(/[.。…⋯/]+/g, " ")
+    .trim();
+  if (!clean) return;
+
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(clean);
+  u.lang = "zh-CN";
+  const voices = window.speechSynthesis.getVoices();
+  const zhVoice = voices.find(v => v.lang.toLowerCase().startsWith("zh-cn"))
+    || voices.find(v => v.lang.toLowerCase().startsWith("zh"));
+  if (zhVoice) u.voice = zhVoice;
+  u.rate = studyPrefs.slowSpeak ? 0.72 : 0.95;
+  window.speechSynthesis.speak(u);
+}
+
+function speakTerm() {
+  const w = deck[cardIndex];
+  if (w) speakChinese(w.term);
+}
+
+function speakExample() {
+  const w = deck[cardIndex];
+  if (w && w.example) speakChinese(w.example);
+}
+
+function toggleDrawPad() {
+  const box = document.getElementById("drawBox");
+  if (!box) return;
+  box.classList.toggle("hidden");
+  if (!box.classList.contains("hidden")) clearDrawPad();
+}
+
+function clearDrawPad() {
+  const canvas = document.getElementById("drawCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+function initDrawPad() {
+  const canvas = document.getElementById("drawCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  let drawing = false;
+
+  const getPos = (ev) => {
+    const rect = canvas.getBoundingClientRect();
+    const touch = ev.touches ? ev.touches[0] : ev;
+    return {
+      x: (touch.clientX - rect.left) * (canvas.width / rect.width),
+      y: (touch.clientY - rect.top) * (canvas.height / rect.height)
+    };
+  };
+
+  const startDraw = (ev) => {
+    ev.preventDefault();
+    drawing = true;
+    const p = getPos(ev);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+  };
+
+  const moveDraw = (ev) => {
+    if (!drawing) return;
+    ev.preventDefault();
+    const p = getPos(ev);
+    ctx.strokeStyle = document.body.dataset.theme === "dark" ? "#a8e6c1" : "#16241b";
+    ctx.lineWidth = 4;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+  };
+
+  const endDraw = () => { drawing = false; };
+
+  canvas.addEventListener("mousedown", startDraw);
+  canvas.addEventListener("mousemove", moveDraw);
+  window.addEventListener("mouseup", endDraw);
+  canvas.addEventListener("touchstart", startDraw, { passive: false });
+  canvas.addEventListener("touchmove", moveDraw, { passive: false });
+  window.addEventListener("touchend", endDraw);
+}
+
+document.addEventListener("keydown", e => {
+  if (view !== "study") return;
+  if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+
+  if (e.code === "Space") { e.preventDefault(); flipCard(); }
+  else if (e.code === "ArrowRight") { e.preventDefault(); nextCard(); }
+  else if (e.code === "ArrowLeft") { e.preventDefault(); prevCard(); }
+  else if (e.key === "s" || e.key === "S") { e.preventDefault(); speakTerm(); }
+  else if (e.key === "1") { e.preventDefault(); rateCard(false); }
+  else if (e.key === "2") { e.preventDefault(); rateCard(true); }
 });
 
 function getSheetUrl() {
@@ -1190,7 +1635,9 @@ async function syncFromSheet() {
         example: item.example || "",
         definition: item.definition || "",
         rating: prev ? prev.rating : null,
-        wrongCount: prev ? (prev.wrongCount || 0) : 0
+        wrongCount: prev ? (prev.wrongCount || 0) : 0,
+        srsLevel: prev ? (prev.srsLevel || 0) : 0,
+        srsDue: prev ? (prev.srsDue || null) : null
       };
     });
 
@@ -1445,6 +1892,8 @@ Danh sách từ: `;
   alert("Đã copy mẫu Prompt! Bạn chỉ cần dán vào Gemini/ChatGPT rồi điền các từ mới gặp vào cuối.");
 }
 
+loadStudyPrefs();
+initDrawPad();
 applyTheme(localStorage.getItem("chineseHskTheme") || "dark");
 renderGroups();
 buildDeck();

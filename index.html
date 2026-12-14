@@ -244,6 +244,34 @@ body[data-theme="dark"] .pill{background:#233329;color:#b2c7b9}
    </div>
    <div class="notice" id="sheetStatus">Chưa kết nối Google Sheets.</div>
  </div>
+
+ <div class="sidebox" style="margin-top:16px">
+   <h4 style="margin-bottom:4px">🔍 Lọc từ mới & từ cần bổ sung nghĩa từ file .xml</h4>
+   <p class="sub" style="margin-top:0">Chọn file XML mới (vd: Chinese_2.xml), web sẽ tự tìm từ chưa có & từ trùng mặt chữ nhưng khác nghĩa, rồi tạo sẵn Prompt để bạn gửi Gemini/ChatGPT.</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+     <button class="secondary" onclick="document.getElementById('xmlDiffFile').click()">📂 Chọn file .xml để đối chiếu</button>
+     <button class="secondary" id="copyXmlPromptBtn" class="hidden" onclick="copyXmlPrompt()">📋 Copy Prompt gửi AI</button>
+     <input id="xmlDiffFile" type="file" accept=".xml,text/xml" class="hidden" onchange="inspectXmlDiff(event)">
+   </div>
+   <div class="notice" id="xmlDiffStatus"></div>
+   <textarea id="xmlPromptOut" rows="5" class="hidden" style="margin-top:10px;font-size:12px" readonly></textarea>
+ </div>
+
+ <div class="sidebox" style="margin-top:16px">
+   <h4 style="margin-bottom:4px">⚡ Nhập / Gộp thông minh hàng loạt (từ AI hoặc từ mới trên mạng)</h4>
+   <p class="sub" style="margin-top:0">Dán các dòng theo mẫu: <code>group|part|term|pinyin|meaning|syn|ant|example|definition</code> (hỗ trợ cả Tab từ Google Sheet/Excel).</p>
+   <textarea id="bulkInput" rows="6" style="margin-top:8px" placeholder="Ví dụ:&#10;hsk4|Bài 1|于是|yúshì|vì thế, do đó; sau đó|因此||于是他回家了。|Liên từ biểu thị kết quả hoặc diễn biến tiếp theo&#10;hsk4|Tiếng lóng & Mở rộng|YYDS|yyds|mãi đỉnh|||这家店YYDS！|Viết tắt của 永远的神"></textarea>
+   <label style="display:flex;align-items:center;gap:8px;font-weight:600;margin:10px 0;cursor:pointer">
+     <input type="checkbox" id="bulkMerge" checked style="width:auto">
+     Gộp thông minh nếu trùng chữ Hán (bổ sung thêm nghĩa, đồng/trái nghĩa, ví dụ vào từ cũ)
+   </label>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">
+     <button onclick="runBulkImport()">⚡ Áp dụng vào Kho & Đồng bộ lên Sheet</button>
+     <button class="secondary" onclick="copySinglePromptTemplate()">📋 Copy mẫu Prompt cho từ lẻ</button>
+   </div>
+   <div class="notice" id="bulkStatus"></div>
+ </div>
+
  <hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><h3 style="font-size:16px">Từ trong phạm vi đang chọn</h3><div class="list" id="wordList"></div>
 </section>
 <footer class="notice" style="text-align:center;margin-top:24px">Chinese HSK Studio · Bản chạy độc lập, không cần internet.</footer>
@@ -1366,6 +1394,200 @@ async function pushAllToSheet() {
   } catch (err) {
     setSheetStatus("✕ Lỗi khi đẩy lên Sheet: " + err.message, true);
   }
+}
+
+function smartJoinText(oldVal, newVal, sep = "; ") {
+  const a = String(oldVal || "").trim();
+  const b = String(newVal || "").trim();
+  if (!b) return a;
+  if (!a) return b;
+  const partsOld = a.split(/[;；/]/).map(s => s.trim().toLowerCase()).filter(Boolean);
+  const partsNew = b.split(/[;；]/).map(s => s.trim()).filter(Boolean);
+  const merged = [a];
+  partsNew.forEach(p => {
+    const low = p.toLowerCase();
+    if (!partsOld.includes(low) && !a.toLowerCase().includes(low)) {
+      merged.push(p);
+    }
+  });
+  return merged.join(sep);
+}
+
+async function runBulkImport() {
+  const raw = (document.getElementById("bulkInput")?.value || "").trim();
+  const statusEl = document.getElementById("bulkStatus");
+  const shouldMerge = document.getElementById("bulkMerge")?.checked ?? true;
+  if (!raw) {
+    alert("Hãy dán ít nhất 1 dòng dữ liệu vào ô nhập nhanh.");
+    return;
+  }
+
+  const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  let added = 0, updated = 0, skipped = 0;
+
+  lines.forEach(line => {
+    if (/^group\s*[\|\t]/i.test(line)) return;
+    const cols = line.includes("|") ? line.split("|") : line.split("\t");
+    const c = cols.map(x => x.trim());
+    if (c.length < 2) { skipped++; return; }
+
+    let group = "hsk4", part = "Bài 1", term = "", pinyin = "", meaning = "", syn = "", ant = "", example = "", definition = "";
+    if (c.length >= 5) {
+      [group, part, term, pinyin, meaning, syn = "", ant = "", example = "", definition = ""] = c;
+    } else if (c.length === 3) {
+      [term, pinyin, meaning] = c;
+    } else {
+      [term, meaning] = c;
+    }
+
+    if (!term || !meaning) { skipped++; return; }
+    group = group.toLowerCase();
+    if (!db.groups.some(g => g.id === group)) group = "hsk4";
+    if (!part) part = "Bài 1";
+
+    const gObj = db.groups.find(g => g.id === group);
+    if (gObj && !gObj.parts.includes(part)) gObj.parts.push(part);
+
+    const existing = shouldMerge ? db.words.find(w => w.term.trim() === term) : null;
+    if (existing) {
+      if (!existing.pinyin && pinyin) existing.pinyin = pinyin;
+      existing.meaning = smartJoinText(existing.meaning, meaning, "; ");
+      existing.syn = smartJoinText(existing.syn, syn, "; ");
+      existing.ant = smartJoinText(existing.ant, ant, "; ");
+      existing.example = smartJoinText(existing.example, example, " / ");
+      existing.definition = smartJoinText(existing.definition, definition, " / ");
+      updated++;
+    } else {
+      db.words.push({
+        id: "w_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+        group,
+        part,
+        term,
+        pinyin,
+        meaning,
+        syn,
+        ant,
+        example,
+        definition,
+        rating: null
+      });
+      added++;
+    }
+  });
+
+  save();
+  refreshAll();
+  document.getElementById("bulkInput").value = "";
+  const msg = `✓ Xong: thêm mới ${added} từ, gộp bổ sung ${updated} từ` + (skipped ? `, bỏ qua ${skipped} dòng lỗi` : "") + ".";
+  if (statusEl) {
+    statusEl.textContent = msg;
+    statusEl.style.color = "var(--green)";
+  }
+
+  const url = getSheetUrl();
+  if (url && (added > 0 || updated > 0)) {
+    try {
+      if (statusEl) statusEl.textContent = msg + " Đang đẩy lên Google Sheets...";
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "replaceAll", words: db.words })
+      });
+      const data = await res.json();
+      if (data.ok && statusEl) {
+        statusEl.textContent = msg + " Đã đồng bộ lên Google Sheets ✓";
+      }
+    } catch (e) {
+      if (statusEl) statusEl.textContent = msg + " (Chưa đẩy được lên Sheet, hãy bấm đẩy thủ công).";
+    }
+  }
+}
+
+function inspectXmlDiff(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const doc = new DOMParser().parseFromString(r.result, "text/xml");
+      const cards = [...doc.querySelectorAll("card")];
+      const byTerm = new Map();
+      db.words.forEach(w => {
+        if (!byTerm.has(w.term.trim())) byTerm.set(w.term.trim(), w);
+      });
+
+      const brandNew = [];
+      const needMerge = [];
+      const seen = new Set();
+
+      cards.forEach(card => {
+        const term = (card.querySelector("chinese")?.textContent || "").trim();
+        const rawMean = (card.querySelector("text")?.textContent || "").trim();
+        if (!term || seen.has(term)) return;
+        seen.add(term);
+
+        const cleanMean = rawMean.includes("｜") ? rawMean.split("｜").slice(1).join("｜").trim() : rawMean;
+        const old = byTerm.get(term);
+        if (!old) {
+          brandNew.push(`${term} | ${rawMean}`);
+        } else {
+          const oldNorm = normalizeText(old.meaning);
+          const newNorm = normalizeText(cleanMean);
+          if (newNorm && !oldNorm.includes(newNorm) && oldNorm !== newNorm) {
+            needMerge.push(`${term} | Nghĩa cũ: ${old.meaning} | Nghĩa mới: ${rawMean}`);
+          }
+        }
+      });
+
+      const promptLines = [
+        "Hãy xử lý danh sách từ tiếng Trung dưới đây và trả về DUY NHẤT các dòng văn bản (không tiêu đề, không giải thích, không markdown bảng), mỗi từ 1 dòng đúng 9 cột cách nhau bằng dấu |:",
+        "group(hsk1, hsk2, hsk3, hsk4, hoặc hsk5)|part(Bài 1 hoặc Tiếng lóng & Mở rộng)|term(chữ Hán)|pinyin|meaning|syn(đồng nghĩa/Hán Việt)|ant(trái nghĩa)|example(1 câu ví dụ ngắn)|definition(cách dùng/giải thích ngắn)",
+        "",
+        "Lưu ý:",
+        "- Với mục [TỪ MỚI]: phân loại đúng cấp HSK (từ lóng/mạng/hiện đại cho vào hsk4, part 'Tiếng lóng & Mở rộng'), điền đủ pinyin, meaning, syn/ant/example/definition.",
+        "- Với mục [BỔ SUNG NGHĨA]: chỉ ghi phần nghĩa bổ sung/sắc thái mới (hoặc cách dùng, đồng/trái nghĩa mới) để gộp vào từ đã có.",
+        "",
+        `[TỪ MỚI (${brandNew.length})]`,
+        ...brandNew,
+        "",
+        `[BỔ SUNG NGHĨA (${needMerge.length})]`,
+        ...needMerge
+      ].join("\n");
+
+      const out = document.getElementById("xmlPromptOut");
+      const btn = document.getElementById("copyXmlPromptBtn");
+      const st = document.getElementById("xmlDiffStatus");
+      if (out) {
+        out.value = promptLines;
+        out.classList.remove("hidden");
+      }
+      if (btn) btn.classList.remove("hidden");
+      if (st) {
+        st.textContent = `Đã đối chiếu ${cards.length} thẻ: có ${brandNew.length} từ mới hoàn toàn và ${needMerge.length} từ trùng mặt chữ nhưng khác/thêm nghĩa.`;
+        st.style.color = "var(--green)";
+      }
+    } catch (err) {
+      alert("Không đọc được file XML: " + err.message);
+    }
+  };
+  r.readAsText(f);
+  e.target.value = "";
+}
+
+function copyXmlPrompt() {
+  const out = document.getElementById("xmlPromptOut");
+  if (!out || !out.value) return;
+  navigator.clipboard.writeText(out.value);
+  alert("Đã copy Prompt + danh sách từ! Hãy dán vào Gemini/ChatGPT, rồi copy kết quả dán vào ô 'Nhập / Gộp thông minh' bên dưới.");
+}
+
+function copySinglePromptTemplate() {
+  const tpl = `Phân tích các từ tiếng Trung sau và trả về DUY NHẤT các dòng văn bản (không giải thích thêm), mỗi từ 1 dòng đúng 9 cột cách nhau bằng dấu |:
+group(hsk1..hsk5)|part(Bài 1 hoặc Tiếng lóng & Mở rộng)|term|pinyin|meaning|syn(đồng nghĩa/Hán Việt)|ant(trái nghĩa)|example|definition
+
+Danh sách từ: `;
+  navigator.clipboard.writeText(tpl);
+  alert("Đã copy mẫu Prompt! Bạn chỉ cần dán vào Gemini/ChatGPT rồi điền các từ mới gặp vào cuối.");
 }
 
 applyTheme(localStorage.getItem("chineseHskTheme") || "dark");

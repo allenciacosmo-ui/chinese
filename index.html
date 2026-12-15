@@ -120,6 +120,10 @@ body[data-theme="dark"] #drawCanvas{background:#111915;border-color:#354d3f}
 .word-chip:hover{border-color:var(--blue)}
 .word-chip.picked{background:var(--blue2);color:var(--blue);border-color:var(--blue)}
 .word-chip.used{opacity:.3;pointer-events:none}
+.rel-tag{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:8px;margin:2px 3px;font-size:13px}
+.rel-out{border:1px dashed #c89b3c;background:#fff8e6;color:#8a5a00;cursor:pointer}
+.rel-out small{font-size:10px;font-weight:750;opacity:.85}
+body[data-theme="dark"] .rel-out{background:#332812;border-color:#9e7724;color:#ffd984}
 @media(max-width:600px){.speed-grid{grid-template-columns:1fr}}
 @media(max-width:760px){
   .wrap{padding:14px 12px 44px}
@@ -576,6 +580,40 @@ function buildDeck() {
   renderCard();
 }
 
+function formatRelatedTerms(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return "—";
+  const knownTerms = new Set(db.words.map(x => String(x.term || "").trim()));
+  const items = s.split(/[;；,，/]/).map(x => x.trim()).filter(Boolean);
+  if (!items.length) return "—";
+
+  return items.map(part => {
+    if (!/[\u4e00-\u9fff]/.test(part)) return esc(part);
+    const cleanZh = part.replace(/\([^)]*\)|（[^）]*）/g, "").trim();
+    if (knownTerms.has(cleanZh) || knownTerms.has(part)) {
+      return `<span class="rel-tag">${esc(part)}</span>`;
+    }
+    const safeArg = cleanZh.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    return `<span class="rel-tag rel-out" title="Từ này chưa có trong kho — bấm để thêm nhanh vào kho" onclick="event.stopPropagation();quickAddOutTerm('${safeArg}')">${esc(part)} <small>+ngoài kho</small></span>`;
+  }).join("");
+}
+
+function quickAddOutTerm(term) {
+  if (!term) return;
+  editingWordId = null;
+  setView("manage");
+  ["entryPinyin", "entryMeaning", "entrySyn", "entryAnt", "entryExample", "entryDefinition"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = "";
+  });
+  const termEl = document.getElementById("entryTerm");
+  if (termEl) {
+    termEl.value = term;
+    termEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    termEl.focus();
+  }
+}
+
 function renderCard() {
 let subLabel = selectedGroupLabel() + " · " + (selectedPart === "all" ? "Tất cả Bài" : selectedPart);
 document.getElementById("studySubtitle").textContent = subLabel;
@@ -625,8 +663,8 @@ const scopeDueCount = db.words
   pyEl.textContent = w.pinyin || "";
   pyEl.classList.toggle("hidden", !w.pinyin || (studyPrefs.showFrontPinyin && !flipped));
   document.getElementById("backMeaning").textContent = w.meaning;
-  document.getElementById("synonyms").innerHTML = "<b>Đồng nghĩa:</b> " + (w.syn || "—").split(";").join(", ");
-  document.getElementById("antonyms").innerHTML = "<b>Trái nghĩa:</b> " + (w.ant || "—").split(";").join(", ");
+  document.getElementById("synonyms").innerHTML = "<b>Đồng nghĩa:</b> " + formatRelatedTerms(w.syn);
+  document.getElementById("antonyms").innerHTML = "<b>Trái nghĩa:</b> " + formatRelatedTerms(w.ant);
 const noteEl = document.getElementById("noteContext");
 if (noteEl) {
   noteEl.innerHTML = w.definition ? "<b>Lưu ý / Bối cảnh:</b> " + esc(w.definition) : "";

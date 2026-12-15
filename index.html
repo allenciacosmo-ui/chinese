@@ -315,7 +315,7 @@ body[data-theme="dark"] #drawCanvas{background:#111915;border-color:#354d3f}
    <p class="sub" style="margin-top:0">Chọn file XML mới (vd: Chinese_2.xml), web sẽ tự tìm từ chưa có & từ trùng mặt chữ nhưng khác nghĩa, rồi tạo sẵn Prompt để bạn gửi Gemini/ChatGPT.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
      <button class="secondary" onclick="document.getElementById('xmlDiffFile').click()">📂 Chọn file .xml để đối chiếu</button>
-     <button class="secondary" id="copyXmlPromptBtn" class="hidden" onclick="copyXmlPrompt()">📋 Copy Prompt gửi AI</button>
+     <button class="secondary hidden" id="copyXmlPromptBtn" onclick="copyXmlPrompt()">📋 Copy Prompt gửi AI</button>
      <input id="xmlDiffFile" type="file" accept=".xml,text/xml" class="hidden" onchange="inspectXmlDiff(event)">
    </div>
    <div class="notice" id="xmlDiffStatus"></div>
@@ -747,6 +747,7 @@ function renderStreakAndStats() {
       const partsToShow = selectedPart === "all" ? g.parts : g.parts.filter(p => p === selectedPart);
       partsToShow.forEach(p => {
         const items = db.words.filter(w => w.group === g.id && w.part === p).filter(w => {
+          if (selectedStatus === "due") return isWordDue(w);
           if (selectedStatus === "unlearned") return w.rating !== true;
           if (selectedStatus === "hard") return w.rating === false;
           if (selectedStatus === "known") return w.rating === true;
@@ -1999,7 +2000,7 @@ async function runBulkImport() {
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "replaceAll", words: db.words })
+        body: JSON.stringify({ action: "replaceAll", words: db.words, streak: db.streak || null })
       });
       const data = await res.json();
       if (data.ok && statusEl) {

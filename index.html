@@ -124,7 +124,20 @@ body[data-theme="dark"] #drawCanvas{background:#111915;border-color:#354d3f}
 .rel-out{border:1px dashed #c89b3c;background:#fff8e6;color:#8a5a00;cursor:pointer}
 .rel-out small{font-size:10px;font-weight:750;opacity:.85}
 body[data-theme="dark"] .rel-out{background:#332812;border-color:#9e7724;color:#ffd984}
-@media(max-width:600px){.speed-grid{grid-template-columns:1fr}}
+.cal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.cal-nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cal-weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px;text-align:center;font-size:11px;font-weight:700;color:var(--muted)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-day{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:11px;min-height:50px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:650;position:relative}
+.cal-day.empty{border:0;background:transparent;pointer-events:none}
+.cal-day.partial{background:var(--blue2);border-color:var(--blue)}
+.cal-day.checked{background:#1b8a5a;color:#fff;border-color:#1b8a5a}
+body[data-theme="dark"] .cal-day.checked{background:#245c3f;color:#d6f7e4;border-color:#49a876}
+.cal-day.today{box-shadow:0 0 0 2px var(--blue) inset}
+.cal-day.selected{outline:2px solid #f0b949;outline-offset:1px}
+.cal-day small{font-size:10px;font-weight:600;opacity:.88;line-height:1}
+.cal-detail{margin-top:12px;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+@media(max-width:600px){.speed-grid{grid-template-columns:1fr}.cal-day{min-height:42px;font-size:12px;border-radius:9px}}
 @media(max-width:760px){
   .wrap{padding:14px 12px 44px}
   header{flex-wrap:wrap;gap:10px;margin-bottom:14px}
@@ -244,6 +257,7 @@ body[data-theme="dark"] .rel-out{background:#332812;border-color:#9e7724;color:#
     <span class="pill" id="statsDailyPill">Hôm nay: 0 / 20 thẻ</span>
   </div>
   <div class="kpi-grid" id="statsKpis"></div>
+  <div class="stat-card" style="margin-bottom:18px" id="calendarCard"></div>
   <div class="analytics-grid" id="analyticsSection" style="margin-top:0">
     <div class="stat-card">
       <h4>Tỷ lệ ghi nhớ tổng quan</h4>
@@ -708,23 +722,69 @@ function todayKey() {
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 }
 
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth(); // 0..11
+let calSelectedDate = todayKey();
+let lastStudyPing = Date.now();
+
 function getStreakData() {
   if (!db.streak) {
-    db.streak = { current: 0, best: 0, lastDate: null, reviewedDate: null, reviewedToday: [] };
+    db.streak = { current: 0, best: 0, lastDate: null, reviewedDate: null, reviewedToday: [], history: {} };
   }
   if (!Array.isArray(db.streak.reviewedToday)) db.streak.reviewedToday = [];
+  if (!db.streak.history || typeof db.streak.history !== "object") db.streak.history = {};
+
   const today = todayKey();
+  if (db.streak.lastDate && !db.streak.history[db.streak.lastDate]) {
+    db.streak.history[db.streak.lastDate] = {
+      c: db.streak.lastDate === db.streak.reviewedDate ? db.streak.reviewedToday.length : 20,
+      g: 0,
+      s: 0,
+      ok: 1
+    };
+  }
   if (db.streak.reviewedDate !== today) {
     db.streak.reviewedDate = today;
     db.streak.reviewedToday = [];
   }
-  if (db.streak.lastDate && db.streak.lastDate !== today) {
-    const prev = new Date(db.streak.lastDate + "T00:00:00");
-    const curr = new Date(today + "T00:00:00");
-    const diffDays = Math.round((curr - prev) / 86400000);
-    if (diffDays > 1) db.streak.current = 0;
+  if (!db.streak.history[today]) {
+    db.streak.history[today] = { c: db.streak.reviewedToday.length, g: 0, s: 0, ok: 0 };
   }
+  recalcStreakFromHistory();
   return db.streak;
+}
+
+function recalcStreakFromHistory() {
+  const st = db.streak;
+  const hist = st.history || {};
+  const today = todayKey();
+
+  const shiftDate = (baseStr, delta) => {
+    const d = new Date(baseStr + "T00:00:00");
+    d.setDate(d.getDate() + delta);
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  };
+
+  let cur = 0;
+  let cursor = hist[today]?.ok ? today : shiftDate(today, -1);
+  while (hist[cursor]?.ok) {
+    cur++;
+    cursor = shiftDate(cursor, -1);
+  }
+  st.current = cur;
+  if (cur > (st.best || 0)) st.best = cur;
+  if (hist[today]?.ok) st.lastDate = today;
+}
+
+function finalizeTodayAttendance(st) {
+  const today = todayKey();
+  const h = st.history[today];
+  h.c = Math.max(h.c || 0, st.reviewedToday.length);
+  if (!h.ok && (h.c >= 20 || (h.g || 0) >= 10)) {
+    h.ok = 1;
+    st.lastDate = today;
+  }
+  recalcStreakFromHistory();
 }
 
 function checkDailyStreakCompletion(word) {
@@ -733,19 +793,145 @@ function checkDailyStreakCompletion(word) {
   if (!st.reviewedToday.includes(word.id)) {
     st.reviewedToday.push(word.id);
   }
+  finalizeTodayAttendance(st);
+}
+
+function recordGameActivity(count = 1) {
+  const st = getStreakData();
   const today = todayKey();
-  if (st.reviewedToday.length >= 20 && st.lastDate !== today) {
-    st.current = (st.lastDate ? st.current : 0) + 1;
-    st.lastDate = today;
-    if (st.current > (st.best || 0)) st.best = st.current;
+  const h = st.history[today];
+  h.g = (h.g || 0) + count;
+  finalizeTodayAttendance(st);
+  save();
+  renderStreakAndStats();
+}
+
+function initStudyTimer() {
+  const markActive = () => { lastStudyPing = Date.now(); };
+  ["click", "keydown", "touchstart"].forEach(ev => window.addEventListener(ev, markActive, { passive: true }));
+  setInterval(() => {
+    if (document.hidden) return;
+    if (Date.now() - lastStudyPing > 120000) return;
+    const st = getStreakData();
+    const today = todayKey();
+    st.history[today].s = (st.history[today].s || 0) + 15;
+    save();
+    if (view === "stats") renderStreakAndStats();
+    else {
+      const mins = Math.floor((st.history[today].s || 0) / 60);
+      const goalEl = document.getElementById("partGoalText");
+      if (goalEl) {
+        const h = st.history[today];
+        goalEl.textContent = h.ok
+          ? `Đã điểm danh hôm nay (${h.c || 0} thẻ · ${h.g || 0} game · ${mins} phút)`
+          : `Hôm nay: ${h.c || 0}/20 thẻ hoặc ${h.g || 0}/10 câu game · ${mins} phút`;
+      }
+    }
+  }, 15000);
+}
+
+function changeCalMonth(delta) {
+  calMonth += delta;
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  renderCalendar();
+}
+
+function setCalYear(y) {
+  calYear = Number(y);
+  renderCalendar();
+}
+
+function pickCalDay(dateStr) {
+  calSelectedDate = dateStr;
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const card = document.getElementById("calendarCard");
+  if (!card) return;
+  const st = getStreakData();
+  const hist = st.history || {};
+  const today = todayKey();
+
+  const firstDay = new Date(calYear, calMonth, 1);
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const startOffset = (firstDay.getDay() + 6) % 7; // Thứ 2 đầu tuần (0..6)
+
+  const monthPrefix = calYear + "-" + String(calMonth + 1).padStart(2, "0") + "-";
+  const yearPrefix = calYear + "-";
+  let monthChecked = 0, monthMins = 0, yearChecked = 0, yearMins = 0;
+  Object.keys(hist).forEach(k => {
+    const item = hist[k];
+    if (k.startsWith(yearPrefix)) {
+      if (item.ok) yearChecked++;
+      yearMins += Math.floor((item.s || 0) / 60);
+    }
+    if (k.startsWith(monthPrefix)) {
+      if (item.ok) monthChecked++;
+      monthMins += Math.floor((item.s || 0) / 60);
+    }
+  });
+
+  const years = [...new Set([new Date().getFullYear(), calYear, ...Object.keys(hist).map(k => Number(k.slice(0, 4))).filter(Boolean)])].sort();
+
+  let cells = "";
+  for (let i = 0; i < startOffset; i++) cells += `<div class="cal-day empty"></div>`;
+  for (let d = 1; d <= daysInMonth; d++) {
+    const key = monthPrefix + String(d).padStart(2, "0");
+    const info = hist[key];
+    const hasActivity = info && ((info.c || 0) > 0 || (info.g || 0) > 0 || (info.s || 0) >= 60);
+    const cls = [
+      "cal-day",
+      info?.ok ? "checked" : (hasActivity ? "partial" : ""),
+      key === today ? "today" : "",
+      key === calSelectedDate ? "selected" : ""
+    ].filter(Boolean).join(" ");
+    const subTxt = info?.ok ? "✓" : (hasActivity ? `${(info.c || 0) + (info.g || 0)}` : "");
+    cells += `<button type="button" class="${cls}" onclick="pickCalDay('${key}')"><span>${d}</span>${subTxt ? `<small>${subTxt}</small>` : ""}</button>`;
   }
+
+  const sel = hist[calSelectedDate] || { c: 0, g: 0, s: 0, ok: 0 };
+  const selMins = Math.floor((sel.s || 0) / 60);
+  const selParts = calSelectedDate.split("-");
+  const selLabel = selParts.length === 3 ? `${selParts[2]}/${selParts[1]}/${selParts[0]}` : calSelectedDate;
+
+  card.innerHTML = `
+    <div class="cal-head">
+      <div>
+        <h4 style="margin:0">📅 Lịch điểm danh & Tổng kết thời gian học</h4>
+        <div class="sub">Tháng ${calMonth + 1}/${calYear}: <b>${monthChecked}</b> ngày giữ chuỗi (${monthMins} phút) · Năm ${calYear}: <b>${yearChecked}</b> ngày (${yearMins} phút)</div>
+      </div>
+      <div class="cal-nav">
+        <button type="button" class="secondary mini-btn" onclick="changeCalMonth(-1)">◀</button>
+        <span class="pill" style="font-size:12px">Tháng ${calMonth + 1}</span>
+        <button type="button" class="secondary mini-btn" onclick="changeCalMonth(1)">▶</button>
+        <select style="width:auto;padding:5px 10px;font-size:12px" onchange="setCalYear(this.value)">
+          ${years.map(y => `<option value="${y}" ${y === calYear ? "selected" : ""}>${y}</option>`).join("")}
+        </select>
+      </div>
+    </div>
+    <div class="cal-weekdays"><div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div>T7</div><div>CN</div></div>
+    <div class="cal-grid">${cells}</div>
+    <div class="cal-detail">
+      <div>
+        <b>Ngày ${selLabel}:</b> Học <b>${sel.c || 0}</b> từ Flashcard · Làm <b>${sel.g || 0}</b> câu Game · Thời gian: <b>${selMins} phút</b>
+      </div>
+      <span class="pill" style="${sel.ok ? "background:#173b2d;color:#a5f0c8" : ""}">
+        ${sel.ok ? "✓ Đã điểm danh giữ chuỗi" : "Chưa đủ mốc điểm danh (20 thẻ hoặc 10 câu game)"}
+      </span>
+    </div>
+  `;
 }
 
 function renderStreakAndStats() {
   const st = getStreakData();
   const today = todayKey();
-  const doneToday = st.lastDate === today;
-  const countToday = st.reviewedToday.length;
+  const h = st.history[today] || { c: 0, g: 0, s: 0, ok: 0 };
+  const doneToday = !!h.ok;
+  const countCards = h.c || 0;
+  const countGames = h.g || 0;
+  const minsToday = Math.floor((h.s || 0) / 60);
 
   const streakEl = document.getElementById("streakText");
   const recEl = document.getElementById("streakRecord");
@@ -759,12 +945,11 @@ function renderStreakAndStats() {
     statusEl.style.background = doneToday ? "#173b2d" : "";
     statusEl.style.color = doneToday ? "#a5f0c8" : "";
   }
-  if (pillEl) pillEl.textContent = `Hôm nay: ${countToday} / 20 thẻ`;
+  if (pillEl) pillEl.textContent = `Hôm nay: ${countCards}/20 thẻ · ${countGames}/10 game · ${minsToday} phút`;
   if (goalEl) {
-    const remain = Math.max(0, 20 - countToday);
     goalEl.textContent = doneToday
-      ? `Đã hoàn thành điểm danh hôm nay (${countToday} flashcard).`
-      : `Hôm nay: ${countToday} / 20 flashcard (còn ${remain} thẻ để điểm danh)`;
+      ? `Đã điểm danh hôm nay (${countCards} thẻ · ${countGames} game · ${minsToday} phút)`
+      : `Hôm nay: ${countCards}/20 thẻ hoặc ${countGames}/10 câu game · ${minsToday} phút`;
   }
 
   const scopeItems = groupWords();
@@ -775,7 +960,7 @@ function renderStreakAndStats() {
   const knownPct = totalScope ? Math.round(knownScope / totalScope * 100) : 0;
   const hardPct = totalScope ? Math.round(hardScope / totalScope * 100) : 0;
   const unseenPct = totalScope ? Math.max(0, 100 - knownPct - hardPct) : 0;
-  const dailyPct = Math.min(100, Math.round(countToday / 20 * 100));
+  const dailyPct = Math.min(100, Math.round(Math.max(countCards / 20, countGames / 10) * 100));
 
   const kpiBox = document.getElementById("statsKpis");
   if (kpiBox) {
@@ -796,12 +981,14 @@ function renderStreakAndStats() {
         <div class="kpi-sub">${hardPct}% chưa thuộc</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Điểm danh hôm nay</div>
-        <div class="kpi-val">${countToday}<span style="font-size:15px;color:var(--muted)"> / 20</span></div>
+        <div class="kpi-label">Hôm nay · ${minsToday} phút</div>
+        <div class="kpi-val" style="font-size:20px">${countCards} <span style="font-size:12px;color:var(--muted)">thẻ</span> · ${countGames} <span style="font-size:12px;color:var(--muted)">game</span></div>
         <div class="bar-track" style="height:6px;margin-top:6px"><div style="width:${dailyPct}%;background:var(--blue);height:100%"></div></div>
       </div>
     `;
   }
+
+  renderCalendar();
 
   const donutBox = document.getElementById("donutStats");
   if (donutBox) {
@@ -895,7 +1082,6 @@ function renderStreakAndStats() {
     }
   }
 }
-
 function practiceWeakestWords() {
   const ranked = db.words
     .filter(w => (w.wrongCount || 0) > 0)
@@ -1383,8 +1569,9 @@ function pickSpeed(side, id) {
     const lId = speedState.selLeft;
     const rId = speedState.selRight;
     if (lId === rId) {
-      speedState.matched.add(lId);
-      gameScore += 10;
+   speedState.matched.add(lId);
+   gameScore += 10;
+   recordGameActivity(1);
       speedState.selLeft = null;
       speedState.selRight = null;
       const round = speedState.rounds[speedState.roundIdx];
@@ -1629,7 +1816,8 @@ function answerGame(i) {
   f.className = "feedback " + (good ? "good" : "bad");
   f.innerHTML = (good ? "✓ Chính xác! +10 điểm" : "✕ Chưa chính xác.") + "<br>" + esc(q.explain) + (q.compareHtml || "");
   document.getElementById("nextGame").disabled = false;
-  document.getElementById("gameScore").textContent = gameScore + " / " + (gameQuestions.length * 10);
+document.getElementById("gameScore").textContent = gameScore + " / " + (gameQuestions.length * 10);
+recordGameActivity(1);
 }
 
 function stripPinyinTones(s) {
@@ -1688,7 +1876,8 @@ function submitTextAnswer() {
     + (q.pinyin ? ` <span class="muted">(${esc(q.pinyin)})</span>` : "");
 
   document.getElementById("nextGame").disabled = false;
-  document.getElementById("gameScore").textContent = gameScore + " / " + (gameQuestions.length * 10);
+document.getElementById("gameScore").textContent = gameScore + " / " + (gameQuestions.length * 10);
+recordGameActivity(1);
 }
 
 function pickOrderChip(chipIdx) {
@@ -1732,7 +1921,8 @@ function submitOrderAnswer() {
   }
   const nextBtn = document.getElementById("nextGame");
   if (nextBtn) nextBtn.disabled = false;
-  document.getElementById("gameScore").textContent = gameScore + " / " + (gameQuestions.length * 10);
+document.getElementById("gameScore").textContent = gameScore + " / " + (gameQuestions.length * 10);
+recordGameActivity(1);
 }
 
 function advanceGame() {
@@ -2467,6 +2657,7 @@ ensureGrammarPartInGroups();
 loadStudyPrefs();
 initDrawPad();
 initSwipeFlashcard();
+initStudyTimer();
 applyTheme(localStorage.getItem("chineseHskTheme") || "dark");
 renderGroups();
 buildDeck();

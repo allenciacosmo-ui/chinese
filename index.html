@@ -194,7 +194,7 @@ body[data-theme="dark"] #drawCanvas{background:#111915;border-color:#354d3f}
     <div class="term" id="frontTerm"></div>
     <div class="pinyin hidden" id="frontPinyin"></div>
     <div class="audio-row">
-      <button type="button" class="secondary audio-btn" onclick="event.stopPropagation();speakTerm()">🔊 Nghe từ (S)</button>
+      <button type="button" class="secondary audio-btn" onclick="event.stopPropagation();speakTerm()">🔊 Nghe từ (3)</button>
       <button type="button" class="secondary audio-btn" id="speakExBtn" onclick="event.stopPropagation();speakExample()">🔊 Nghe ví dụ</button>
     </div>
     <div class="hidden" id="backContent"><div class="pinyin" id="backPinyin"></div><div class="meaning" id="backMeaning"></div><div class="detail" id="synonyms"></div><div class="detail" id="antonyms"></div><div class="example" id="example"></div></div>
@@ -220,7 +220,7 @@ body[data-theme="dark"] #drawCanvas{background:#111915;border-color:#354d3f}
   <label class="check-opt"><input type="checkbox" id="autoSpeakToggle" onchange="saveStudyPrefs()"> Tự động đọc khi mở thẻ</label>
   <label class="check-opt"><input type="checkbox" id="slowSpeakToggle" onchange="saveStudyPrefs()"> Đọc chậm (0.75x)</label>
   <label class="check-opt"><input type="checkbox" id="showFrontPinyinToggle" onchange="saveStudyPrefs();renderCard()"> Hiện Pinyin ở mặt trước</label>
-  <p style="font-size:11px;margin-top:8px">Phím tắt: <b>Space</b> lật · <b>←/→</b> chuyển · <b>S</b> đọc · <b>1/2</b> đánh dấu</p>
+  <p style="font-size:11px;margin-top:8px">Phím tắt: <b>Space</b> lật · <b>←/→</b> chuyển · <b>1</b> Chưa thuộc · <b>2</b> Đã thuộc · <b>3</b> Đọc</p>
   <button class="secondary" style="width:100%;margin-top:8px" onclick="shuffleCards()">Xáo trộn thẻ</button>
   <button class="ghost" style="width:100%;margin-top:8px" onclick="resetRatings()">Xóa tiến độ nhóm này</button>
  </aside></div>
@@ -294,7 +294,7 @@ body[data-theme="dark"] #drawCanvas{background:#111915;border-color:#354d3f}
  <div class="formgrid"><div><label>Đồng nghĩa / Âm Hán Việt (tùy chọn)</label><input id="entrySyn" placeholder="Ví dụ: học tập (tùy chọn)"></div><div><label>Trái nghĩa (tùy chọn)</label><input id="entryAnt" placeholder="Ví dụ: 休息 (tùy chọn)"></div></div>
  <label>Câu ví dụ tiếng Trung</label><input id="entryExample" placeholder="Ví dụ: 我每天学习中文。">
  <label>Ghi chú / giải thích ngữ cảnh (cho game)</label><input id="entryDefinition" placeholder="Ví dụ: Động từ chỉ việc học kiến thức hoặc kỹ năng.">
- <div style="margin-top:14px"><button onclick="addWord()">Lưu từ vựng</button> <button class="secondary" onclick="exportData()">Xuất dữ liệu JSON</button><button class="secondary" onclick="document.getElementById('importFile').click()">Nhập dữ liệu JSON</button><input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importData(event)"></div>
+ <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button onclick="addWord()">Lưu từ vựng</button> <button type="button" class="secondary" onclick="autoClassifyGrammar()">🪄 Phân loại Ngữ pháp → Bài 2</button> <button class="secondary" onclick="exportData()">Xuất dữ liệu JSON</button><button class="secondary" onclick="document.getElementById('importFile').click()">Nhập dữ liệu JSON</button><input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importData(event)"></div>
  <div class="notice">Lưu ý: dữ liệu được lưu cục bộ trong trình duyệt. Bạn có thể kết nối Google Sheets bên dưới để đồng bộ 2 chiều trực tiếp.</div>
  <div class="sidebox" style="margin-top:16px">
    <h4 style="margin-bottom:4px">☁ Kết nối Google Sheets (Đồng bộ 2 chiều)</h4>
@@ -352,13 +352,50 @@ body[data-theme="dark"] #drawCanvas{background:#111915;border-color:#354d3f}
 // ["hsk1", "Bài 1", "学习", "xuéxí", "Học tập", "âm Hán Việt: học tập", "", "我每天学习中文。", "Động từ chỉ việc học kiến thức hoặc kỹ năng."]
 const initial = [];
 
+const GRAMMAR_PART = "Bài 2 (Ngữ pháp)";
+
 const seedGroups = [
-  { id: "hsk1", name: "HSK 1", parts: ["Bài 1"] },
-  { id: "hsk2", name: "HSK 2", parts: ["Bài 1"] },
-  { id: "hsk3", name: "HSK 3", parts: ["Bài 1"] },
-  { id: "hsk4", name: "HSK 4", parts: ["Bài 1"] },
-  { id: "hsk5", name: "HSK 5", parts: ["Bài 1"] }
+  { id: "hsk1", name: "HSK 1", parts: ["Bài 1", GRAMMAR_PART] },
+  { id: "hsk2", name: "HSK 2", parts: ["Bài 1", GRAMMAR_PART] },
+  { id: "hsk3", name: "HSK 3", parts: ["Bài 1", GRAMMAR_PART] },
+  { id: "hsk4", name: "HSK 4", parts: ["Bài 1", GRAMMAR_PART] },
+  { id: "hsk5", name: "HSK 5", parts: ["Bài 1", GRAMMAR_PART] }
 ];
+
+function isGrammarPattern(term) {
+  const t = String(term || "").trim();
+  if (!t || !/[\u4e00-\u9fff]/.test(t)) return false;
+  if (/[+＋]/.test(t)) return true;
+  if (/[…⋯]{2,}|\.{3,}/.test(t)) return true;
+  if (/(?:^|\s)[ABCSVOXY](?=\s|$|:|：)|(?:^|\s)(?:Adj|Adv|NP|VP)(?:\s|$|\b)/i.test(t)) return true;
+  if (/(Số từ|Số lượng|Mệnh đề|Danh từ|Động từ|Tính từ|Chủ ngữ|Tân ngữ|V tâm)/i.test(t)) return true;
+  if (/^[A-Za-z]+\s*\/\s*[A-Za-z]+/.test(t)) return true;
+  return false;
+}
+
+function ensureGrammarPartInGroups() {
+  db.groups.forEach(g => {
+    if (!Array.isArray(g.parts)) g.parts = ["Bài 1"];
+    if (!g.parts.includes(GRAMMAR_PART)) g.parts.push(GRAMMAR_PART);
+  });
+}
+
+function autoClassifyGrammar() {
+  ensureGrammarPartInGroups();
+  let moved = 0;
+  db.words.forEach(w => {
+    if (isGrammarPattern(w.term) && w.part !== GRAMMAR_PART) {
+      w.part = GRAMMAR_PART;
+      moved++;
+    }
+  });
+  save();
+  refreshAll();
+  silentSyncReplaceAll();
+  alert(moved
+    ? `Đã tự nhận diện và chuyển ${moved} mẫu ngữ pháp sang “${GRAMMAR_PART}” của từng HSK tương ứng!`
+    : `Toàn bộ mẫu ngữ pháp đã nằm đúng trong “${GRAMMAR_PART}” rồi.`);
+}
 
 let db = JSON.parse(localStorage.getItem("chineseHskStudio") || "null");
 if (!db || !Array.isArray(db.groups) || !Array.isArray(db.words)) {
@@ -1461,6 +1498,7 @@ function addWord() {
     return;
   }
   let g = db.groups.find(x => x.id === group);
+  if (!part && isGrammarPattern(term)) part = GRAMMAR_PART;
   if (part && !g.parts.includes(part)) g.parts.push(part);
 
   if (editingWordId) {
@@ -1665,7 +1703,14 @@ function speakChinese(text) {
 
 function speakTerm() {
   const w = deck[cardIndex];
-  if (w) speakChinese(w.term);
+  if (!w) return;
+  if (isGrammarPattern(w.term)) {
+    if (w.example) { speakChinese(w.example); return; }
+    const zhOnly = (w.term.match(/[\u4e00-\u9fff]+/g) || []).join(" ");
+    if (zhOnly) speakChinese(zhOnly);
+    return;
+  }
+  speakChinese(w.term);
 }
 
 function speakExample() {
@@ -1739,9 +1784,9 @@ document.addEventListener("keydown", e => {
   if (e.code === "Space") { e.preventDefault(); flipCard(); }
   else if (e.code === "ArrowRight") { e.preventDefault(); nextCard(); }
   else if (e.code === "ArrowLeft") { e.preventDefault(); prevCard(); }
-  else if (e.key === "s" || e.key === "S") { e.preventDefault(); speakTerm(); }
   else if (e.key === "1") { e.preventDefault(); rateCard(false); }
   else if (e.key === "2") { e.preventDefault(); rateCard(true); }
+  else if (e.key === "3") { e.preventDefault(); speakTerm(); }
 });
 
 function getSheetUrl() {
@@ -1801,10 +1846,13 @@ async function syncFromSheet() {
     const newWords = data.words.map(item => {
       const prev = oldById.get(item.id) || oldByKey.get(`${item.group}|${item.term}|${item.meaning}`);
       const hasSheetProgress = item.rating !== "" && item.rating !== undefined;
+      const detectedPart = (!item.part || item.part === "Bài 1") && isGrammarPattern(item.term)
+        ? GRAMMAR_PART
+        : (item.part || "Bài 1");
       return {
         id: item.id,
         group: item.group || "hsk1",
-        part: item.part || "Bài 1",
+        part: detectedPart,
         term: item.term || "",
         pinyin: item.pinyin || "",
         meaning: item.meaning || "",
@@ -1822,6 +1870,7 @@ async function syncFromSheet() {
     db.groups.forEach(g => {
       const partsInGroup = [...new Set(newWords.filter(w => w.group === g.id).map(w => w.part).filter(Boolean))];
       g.parts = partsInGroup.length ? partsInGroup : ["Bài 1"];
+      if (!g.parts.includes(GRAMMAR_PART)) g.parts.push(GRAMMAR_PART);
     });
 
     if (data.streak && typeof data.streak === "object") {
@@ -1952,7 +2001,9 @@ async function runBulkImport() {
     if (!term || !meaning) { skipped++; return; }
     group = group.toLowerCase();
     if (!db.groups.some(g => g.id === group)) group = "hsk4";
-    if (!part) part = "Bài 1";
+    if (!part || part === "Bài 1") {
+      part = isGrammarPattern(term) ? GRAMMAR_PART : "Bài 1";
+    }
 
     const gObj = db.groups.find(g => g.id === group);
     if (gObj && !gObj.parts.includes(part)) gObj.parts.push(part);
@@ -2119,6 +2170,7 @@ function initSwipeFlashcard() {
   }, { passive: true });
 }
 
+ensureGrammarPartInGroups();
 loadStudyPrefs();
 initDrawPad();
 initSwipeFlashcard();

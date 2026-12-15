@@ -114,6 +114,12 @@ body[data-theme="dark"] #drawCanvas{background:#111915;border-color:#354d3f}
 .tabs::-webkit-scrollbar,.modebar::-webkit-scrollbar{display:none}
 .answer.hanzi-opt{font-size:23px;font-weight:750;text-align:center;display:flex;align-items:center;justify-content:center;min-height:62px}
 .confuse-compare{margin-top:8px;padding-top:8px;border-top:1px solid rgba(128,128,128,.25);font-size:13px;line-height:1.65}
+.order-tray{min-height:60px;padding:12px;border:2px dashed var(--line);border-radius:14px;background:var(--panel);display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.order-bank{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.word-chip{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:11px;padding:9px 14px;font-size:17px;font-weight:650;min-height:42px;transition:.12s}
+.word-chip:hover{border-color:var(--blue)}
+.word-chip.picked{background:var(--blue2);color:var(--blue);border-color:var(--blue)}
+.word-chip.used{opacity:.3;pointer-events:none}
 @media(max-width:600px){.speed-grid{grid-template-columns:1fr}}
 @media(max-width:760px){
   .wrap{padding:14px 12px 44px}
@@ -277,7 +283,7 @@ body[data-theme="dark"] #drawCanvas{background:#111915;border-color:#354d3f}
     <option value="30">30 câu</option>
   </select>
 </div>
- <div class="modebar"><button class="active" data-mode="match" onclick="chooseMode('match',this)">Ghép từ</button><button data-mode="pinyin" onclick="chooseMode('pinyin',this)">Đọc Pinyin</button><button data-mode="listen" onclick="chooseMode('listen',this)">🎧 Nghe chọn từ</button><button data-mode="speed" onclick="chooseMode('speed',this)">⚡ Ghép tốc độ 5×2</button><button data-mode="confuse" onclick="chooseMode('confuse',this)">⚖ Chữ dễ nhầm</button><button data-mode="guess" onclick="chooseMode('guess',this)">Đoán Hán tự</button><button data-mode="fill" onclick="chooseMode('fill',this)">Điền vào câu</button><button data-mode="vizh" onclick="chooseMode('vizh',this)">Việt → Trung</button></div>
+ <div class="modebar"><button class="active" data-mode="match" onclick="chooseMode('match',this)">Ghép từ</button><button data-mode="pinyin" onclick="chooseMode('pinyin',this)">Đọc Pinyin</button><button data-mode="listen" onclick="chooseMode('listen',this)">🎧 Nghe chọn từ</button><button data-mode="speed" onclick="chooseMode('speed',this)">⚡ Ghép tốc độ 5×2</button><button data-mode="confuse" onclick="chooseMode('confuse',this)">⚖ Chữ dễ nhầm</button><button data-mode="gcloze" onclick="chooseMode('gcloze',this)">🧩 Điền ngữ pháp</button><button data-mode="sorder" onclick="chooseMode('sorder',this)">🔀 Sắp xếp câu</button><button data-mode="guess" onclick="chooseMode('guess',this)">Đoán Hán tự</button><button data-mode="fill" onclick="chooseMode('fill',this)">Điền vào câu</button><button data-mode="vizh" onclick="chooseMode('vizh',this)">Việt → Trung</button></div>
 
  <div class="sub" id="gameModeDesc">Ghép chữ Hán với nghĩa tiếng Việt.</div>
  <div id="gameArea"></div>
@@ -898,10 +904,173 @@ const descriptions = {
   listen: "Nghe phát âm tiếng Trung và chọn đúng chữ Hán.",
   speed: "Ghép nhanh từng cặp Chữ Hán ↔ Nghĩa tiếng Việt theo thời gian.",
   confuse: "Soi các chữ Hán gần giống nhau để phân biệt bộ thủ & nghĩa.",
+  gcloze: "Chọn đúng cặp từ nối / khung ngữ pháp để hoàn thành câu ví dụ.",
+  sorder: "Sắp xếp các cụm từ bị xáo trộn thành câu tiếng Trung đúng ngữ pháp.",
   guess: "Đọc gợi ý / Pinyin / nghĩa để đoán đúng chữ Hán.",
   fill: "Điền từ tiếng Trung còn thiếu vào câu ví dụ.",
   vizh: "Nhìn nghĩa tiếng Việt và gõ chữ Hán hoặc Pinyin."
 };
+
+const GRAMMAR_BANK = [
+  { pattern: "只要 A 就 B", tokens: ["只要", "就"], chunks: ["只要", "努力", "学习", "就一定能", "成功"], vi: "Chỉ cần chăm chỉ học tập thì nhất định sẽ thành công." },
+  { pattern: "要是 A 就 B", tokens: ["要是", "就"], chunks: ["要是", "明天", "下雨", "我们", "就不去了"], vi: "Nếu ngày mai trời mưa thì chúng ta sẽ không đi nữa." },
+  { pattern: "因为…所以…", tokens: ["因为", "所以"], chunks: ["因为", "今天", "很冷", "所以我", "穿了很多衣服"], vi: "Vì hôm nay rất lạnh nên tôi mặc rất nhiều quần áo." },
+  { pattern: "虽然…但是…", tokens: ["虽然", "但是"], chunks: ["虽然", "这个", "工作很累", "但是", "很有意思"], vi: "Tuy công việc này rất mệt nhưng rất thú vị." },
+  { pattern: "不但…而且…", tokens: ["不但", "而且"], chunks: ["她", "不但", "会说汉语", "而且", "写得很好看"], vi: "Cô ấy không những biết nói tiếng Trung mà viết cũng rất đẹp." },
+  { pattern: "一边…一边…", tokens: ["一边", "一边"], chunks: ["哥哥", "喜欢", "一边", "听音乐", "一边做作业"], vi: "Anh trai thích vừa nghe nhạc vừa làm bài tập." },
+  { pattern: "V / Adj + 起来", tokens: ["起来"], chunks: ["这件事", "听", "起来", "好像", "不太容易"], vi: "Chuyện này nghe có vẻ không dễ dàng lắm." },
+  { pattern: "A 比 B + Adj + X", tokens: ["比"], chunks: ["今天", "的天气", "比", "昨天", "凉快多了"], vi: "Thời tiết hôm nay mát mẻ hơn hôm qua nhiều." },
+  { pattern: "A 是 B 的 X 倍", tokens: ["是", "的", "倍"], chunks: ["这个", "公园", "是", "那个", "的三倍大"], vi: "Công viên này lớn gấp ba lần công viên kia." },
+  { pattern: "主语 + 刚 + V", tokens: ["刚"], chunks: ["他", "昨天", "刚", "从北京", "回来"], vi: "Anh ấy hôm qua mới từ Bắc Kinh trở về." },
+  { pattern: "越来越 + Adj", tokens: ["越来越"], chunks: ["最近", "他的", "汉语", "说得", "越来越流利了"], vi: "Gần đây tiếng Trung của anh ấy nói càng ngày càng lưu loát." },
+  { pattern: "除了…以外", tokens: ["除了", "以外"], chunks: ["除了", "汉语", "以外", "他还学过", "英语"], vi: "Ngoài tiếng Trung ra, anh ấy còn từng học tiếng Anh." },
+  { pattern: "A 把 B + V", tokens: ["把"], chunks: ["请", "把", "桌子上", "的杯子", "递给我"], vi: "Làm ơn đưa cho tôi cái cốc ở trên bàn." },
+  { pattern: "A 被 B + V", tokens: ["被"], chunks: ["我的", "自行车", "被", "弟弟", "骑走了"], vi: "Xe đạp của tôi bị em trai đạp đi mất rồi." },
+  { pattern: "越…越…", tokens: ["越", "越"], chunks: ["雨", "越下", "越大", "我们", "快回家吧"], vi: "Mưa càng lúc càng to, chúng ta mau về nhà thôi." },
+  { pattern: "连…都…", tokens: ["连", "都"], chunks: ["他", "忙得", "连", "午饭", "都忘了吃"], vi: "Anh ấy bận đến mức ngay cả cơm trưa cũng quên ăn." },
+  { pattern: "不管…都…", tokens: ["不管", "都"], chunks: ["不管", "遇到", "什么困难", "我们", "都要坚持"], vi: "Cho dù gặp khó khăn gì, chúng ta đều phải kiên trì." },
+  { pattern: "既然…就…", tokens: ["既然", "就"], chunks: ["既然", "你已经", "决定了", "就", "别再犹豫了"], vi: "Đã quyết định rồi thì đừng do dự nữa." }
+];
+
+let orderState = { picked: [] };
+
+function maskGrammarInSentence(sentence, tokens) {
+  let masked = sentence;
+  let matchedCount = 0;
+  tokens.forEach(tok => {
+    if (tok && masked.includes(tok)) {
+      masked = masked.replace(tok, " ______ ");
+      matchedCount++;
+    }
+  });
+  return { masked: masked.replace(/\s+/g, " ").trim(), matchedCount };
+}
+
+function buildGrammarClozeQuestions(pool, requested) {
+  const candidates = [];
+  const grammarItems = pool.filter(w => isGrammarPattern(w.term) || w.part === GRAMMAR_PART);
+  const allGrammar = db.words.filter(w => isGrammarPattern(w.term) || w.part === GRAMMAR_PART);
+
+  grammarItems.forEach(w => {
+    if (!w.example) return;
+    const ex = w.example.split("/")[0].trim();
+    const tokens = (w.term.match(/[\u4e00-\u9fff]+/g) || []).filter(Boolean);
+    if (!tokens.length || tokens.length > 4) return;
+    const { masked, matchedCount } = maskGrammarInSentence(ex, tokens);
+    if (matchedCount > 0) {
+      candidates.push({
+        word: w,
+        label: tokens.join(" … "),
+        prompt: masked + (w.meaning ? `\n(Nghĩa mẫu: ${w.meaning})` : ""),
+        explain: `${w.term} (${w.pinyin || "—"}) — ${w.meaning}\nVí dụ: ${ex}`
+      });
+    }
+  });
+
+  // Bù thêm từ kho GRAMMAR_BANK nếu ví dụ trong kho chưa nhiều
+  shuffle(GRAMMAR_BANK).forEach(g => {
+    const full = g.chunks.join("");
+    const { masked } = maskGrammarInSentence(full, g.tokens);
+    candidates.push({
+      word: null,
+      label: g.tokens.join(" … "),
+      prompt: masked + `\n(${g.vi})`,
+      explain: `${g.pattern}: ${full} — ${g.vi}`
+    });
+  });
+
+  const labelPool = [...new Set([
+    ...candidates.map(c => c.label),
+    ...allGrammar.map(w => (w.term.match(/[\u4e00-\u9fff]+/g) || []).join(" … ")).filter(Boolean),
+    ...GRAMMAR_BANK.map(g => g.tokens.join(" … "))
+  ])];
+
+  return shuffle(candidates).slice(0, Math.min(requested, candidates.length)).map(c => {
+    const distractors = shuffle(labelPool.filter(l => l !== c.label)).slice(0, 3);
+    const options = shuffle([c.label, ...distractors]);
+    return {
+      word: c.word,
+      type: "gcloze",
+      prompt: c.prompt,
+      options,
+      answer: options.indexOf(c.label),
+      explain: c.explain
+    };
+  });
+}
+
+function segmentChineseSentence(sentence) {
+  const clean = String(sentence || "").replace(/[。！？，、；：""''（）,.!?;:()"\s]+/g, "");
+  if (clean.length < 4) return [];
+  const dict = new Set(db.words.map(w => w.term.trim()).filter(t => /^[\u4e00-\u9fff]{2,4}$/.test(t)));
+  const tokens = [];
+  let i = 0;
+  while (i < clean.length) {
+    let found = clean[i];
+    for (let len = 4; len >= 2; len--) {
+      const sub = clean.slice(i, i + len);
+      if (sub.length === len && dict.has(sub)) { found = sub; break; }
+    }
+    tokens.push(found);
+    i += found.length;
+  }
+  while (tokens.length > 6) {
+    let bestIdx = 0, minLen = 99;
+    for (let k = 0; k < tokens.length - 1; k++) {
+      const sum = tokens[k].length + tokens[k + 1].length;
+      if (sum < minLen) { minLen = sum; bestIdx = k; }
+    }
+    tokens.splice(bestIdx, 2, tokens[bestIdx] + tokens[bestIdx + 1]);
+  }
+  return tokens;
+}
+
+function buildSentenceOrderQuestions(pool, requested) {
+  const candidates = [];
+  const withEx = pool.filter(w => w.example && /[\u4e00-\u9fff]/.test(w.example));
+  shuffle(withEx).forEach(w => {
+    const ex = w.example.split(/[。！？!?\n/]/)[0].trim();
+    const zhLen = (ex.match(/[\u4e00-\u9fff]/g) || []).length;
+    if (zhLen >= 5 && zhLen <= 18) {
+      const chunks = segmentChineseSentence(ex);
+      if (chunks.length >= 3) {
+        candidates.push({
+          word: w,
+          chunks,
+          targetClean: chunks.join(""),
+          prompt: `Sắp xếp thành câu đúng (từ khóa: ${w.term} — ${w.meaning})`,
+          explain: `${chunks.join("")} (${w.term}: ${w.meaning})`
+        });
+      }
+    }
+  });
+
+  shuffle(GRAMMAR_BANK).forEach(g => {
+    candidates.push({
+      word: null,
+      chunks: g.chunks,
+      targetClean: g.chunks.join(""),
+      prompt: `Sắp xếp thành câu mang nghĩa: “${g.vi}”`,
+      explain: `${g.chunks.join("")} — ${g.vi}`
+    });
+  });
+
+  return shuffle(candidates).slice(0, Math.min(requested, candidates.length)).map(c => {
+    let chips = c.chunks.map((text, idx) => ({ idx, text }));
+    chips = shuffle(chips);
+    if (chips.map(x => x.text).join("") === c.targetClean && chips.length >= 2) {
+      [chips[0], chips[1]] = [chips[1], chips[0]];
+    }
+    return {
+      word: c.word,
+      type: "order",
+      prompt: c.prompt,
+      chips,
+      targetClean: c.targetClean,
+      explain: c.explain
+    };
+  });
+}
 
 const CONFUSABLE_SETS = [
   [["买","mǎi","mua","không có nét 十 ở trên"],["卖","mài","bán","có thêm chữ 十 ở trên (bán lấy mười đồng)"]],
@@ -1059,6 +1228,19 @@ function startGame(customWords = null) {
 
   if (mode === "confuse") {
     gameQuestions = buildConfusableQuestions(pool, requested);
+    renderGame();
+    return;
+  }
+
+  if (mode === "gcloze") {
+    gameQuestions = buildGrammarClozeQuestions(pool, requested);
+    renderGame();
+    return;
+  }
+
+  if (mode === "sorder") {
+    orderState = { picked: [] };
+    gameQuestions = buildSentenceOrderQuestions(pool, requested);
     renderGame();
     return;
   }
@@ -1322,15 +1504,37 @@ function renderGame() {
   }
 
   let q = gameQuestions[gameIndex];
-  let content = q.type === "text"
-    ? `
+  let content = "";
+
+  if (q.type === "order") {
+    const pickedHtml = orderState.picked.length
+      ? orderState.picked.map((chipIdx, pos) =>
+          `<button type="button" class="word-chip picked" ${gameAnswered ? "disabled" : ""} onclick="removeOrderChip(${pos})">${esc(q.chips[chipIdx].text)}</button>`
+        ).join("")
+      : '<span class="muted" style="font-size:13px">Chạm vào các cụm từ bên dưới theo đúng thứ tự...</span>';
+
+    const bankHtml = q.chips.map((c, i) =>
+      `<button type="button" class="word-chip ${orderState.picked.includes(i) ? "used" : ""}" ${gameAnswered ? "disabled" : ""} onclick="pickOrderChip(${i})">${esc(c.text)}</button>`
+    ).join("");
+
+    content = `
+      <div class="order-tray" id="orderTray">${pickedHtml}</div>
+      <div class="order-bank" id="orderBank">${bankHtml}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+        <button type="button" ${gameAnswered ? "disabled" : ""} onclick="submitOrderAnswer()">Kiểm tra</button>
+        <button type="button" class="secondary" ${gameAnswered ? "disabled" : ""} onclick="clearOrderChips()">↺ Xóa xếp lại</button>
+      </div>
+    `;
+  } else if (q.type === "text") {
+    content = `
       <input id="textAnswer"
         placeholder="${mode === "vizh" ? "Nhập chữ Hán hoặc Pinyin..." : "Nhập nghĩa tiếng Việt..."}"
         autocomplete="off"
         onkeydown="if(event.key==='Enter')submitTextAnswer()">
       <button style="margin-top:12px" onclick="submitTextAnswer()">Kiểm tra</button>
-    `
-    : `
+    `;
+  } else {
+    content = `
       <div class="answers">
         ${q.options.map((o, i) => `
           <button class="answer ${q.type === "confuse" ? "hanzi-opt" : ""}" id="ans${i}" onclick="answerGame(${i})">
@@ -1339,6 +1543,7 @@ function renderGame() {
         `).join("")}
       </div>
     `;
+  }
 
   const listenBtn = q.type === "listen"
     ? `<div style="margin-top:10px"><button type="button" class="secondary" onclick="speakChinese(gameQuestions[gameIndex].word.term)">🔊 Nghe lại phát âm</button></div>`
@@ -1443,6 +1648,50 @@ function submitTextAnswer() {
   document.getElementById("gameScore").textContent = gameScore + " / " + (gameQuestions.length * 10);
 }
 
+function pickOrderChip(chipIdx) {
+  if (gameAnswered || orderState.picked.includes(chipIdx)) return;
+  orderState.picked.push(chipIdx);
+  renderGame();
+}
+
+function removeOrderChip(pos) {
+  if (gameAnswered) return;
+  orderState.picked.splice(pos, 1);
+  renderGame();
+}
+
+function clearOrderChips() {
+  if (gameAnswered) return;
+  orderState.picked = [];
+  renderGame();
+}
+
+function submitOrderAnswer() {
+  if (gameAnswered) return;
+  const q = gameQuestions[gameIndex];
+  if (!orderState.picked.length) {
+    alert("Hãy chọn các cụm từ để ghép thành câu trước khi kiểm tra.");
+    return;
+  }
+  const userSentence = orderState.picked.map(i => q.chips[i].text).join("");
+  const good = userSentence === q.targetClean;
+  gameAnswered = true;
+  if (good) gameScore += 10;
+  else recordWrong(q.word);
+
+  renderGame();
+  const f = document.getElementById("feedback");
+  if (f) {
+    f.className = "feedback " + (good ? "good" : "bad");
+    f.innerHTML = (good ? "✓ Chính xác! +10 điểm" : "✕ Chưa đúng trật tự.")
+      + `<br>Câu đúng: <b>${esc(q.targetClean)}</b><br><span class="muted">${esc(q.explain)}</span>`
+      + `<div style="margin-top:8px"><button type="button" class="secondary mini-btn" onclick="speakChinese('${esc(q.targetClean).replace(/'/g, "\\'")}')">🔊 Nghe câu chuẩn</button></div>`;
+  }
+  const nextBtn = document.getElementById("nextGame");
+  if (nextBtn) nextBtn.disabled = false;
+  document.getElementById("gameScore").textContent = gameScore + " / " + (gameQuestions.length * 10);
+}
+
 function advanceGame() {
   if (gameIndex === gameQuestions.length - 1) {
     gameDone = true;
@@ -1450,6 +1699,7 @@ function advanceGame() {
   } else {
     gameIndex++;
     gameAnswered = false;
+    orderState = { picked: [] };
     renderGame();
   }
 }

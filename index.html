@@ -1647,14 +1647,15 @@ function pickSpeed(side, id) {
     const lId = speedState.selLeft;
     const rId = speedState.selRight;
     if (lId === rId) {
-   speedState.matched.add(lId);
-   gameScore += 10;
-   recordGameActivity(1);
+      speedState.matched.add(lId);
+      gameScore += 10;
+      recordGameActivity(1);
       speedState.selLeft = null;
       speedState.selRight = null;
       const round = speedState.rounds[speedState.roundIdx];
       if (speedState.matched.size >= round.length) {
         if (speedState.roundIdx < speedState.rounds.length - 1) {
+          playSfx("good");
           renderSpeedBoard();
           setTimeout(() => { speedState.roundIdx++; loadSpeedRound(); }, 380);
           return;
@@ -1662,8 +1663,10 @@ function pickSpeed(side, id) {
           gameDone = true;
         }
       }
+      playSfx(gameDone ? "win" : "good");
       renderSpeedBoard();
     } else {
+      playSfx("bad");
       const lEl = document.getElementById("spL_" + lId);
       const rEl = document.getElementById("spR_" + rId);
       if (lEl) lEl.classList.add("wrong");
@@ -1817,7 +1820,7 @@ function renderGame() {
   if (q.type === "order") {
     const pickedHtml = orderState.picked.length
       ? orderState.picked.map((chipIdx, pos) =>
-          `<button type="button" class="word-chip picked" data-tray-pos="${pos}" ${gameAnswered ? "disabled : "" : ""}
+          `<button type="button" class="word-chip picked" data-tray-pos="${pos}" ${gameAnswered ? "disabled" : ""}
             draggable="${!gameAnswered}"
             ondragstart="onTrayDragStart(event,${pos})"
             ondragover="onTrayDragOver(event,${pos})"

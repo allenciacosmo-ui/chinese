@@ -118,7 +118,8 @@ body[data-theme="dark"] #drawCanvas{background:#111915;border-color:#354d3f}
 .order-bank{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .word-chip{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:11px;padding:9px 14px;font-size:17px;font-weight:650;min-height:42px;transition:.12s}
 .word-chip:hover{border-color:var(--blue)}
-.word-chip.picked{background:var(--blue2);color:var(--blue);border-color:var(--blue)}
+.word-chip.picked{background:var(--blue2);color:var(--blue);border-color:var(--blue);cursor:grab;user-select:none}
+.word-chip.drag-over{outline:2px dashed var(--blue);transform:scale(1.05)}
 .word-chip.used{opacity:.3;pointer-events:none}
 .rel-tag{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:8px;margin:2px 3px;font-size:13px}
 .rel-out{border:1px dashed #c89b3c;background:#fff8e6;color:#8a5a00;cursor:pointer}
@@ -222,7 +223,7 @@ body[data-theme="dark"] .cal-day.checked{background:#245c3f;color:#d6f7e4;border
     <div class="pinyin hidden" id="frontPinyin"></div>
     <div class="audio-row">
       <button type="button" class="secondary audio-btn" onclick="event.stopPropagation();speakTerm()">🔊 Nghe từ (3)</button>
-      <button type="button" class="secondary audio-btn" id="speakExBtn" onclick="event.stopPropagation();speakExample()">🔊 Nghe ví dụ</button>
+      <button type="button" class="secondary audio-btn" id="speakExBtn" onclick="event.stopPropagation();speakExample()">🔊 Nghe ví dụ (4)</button>
     </div>
     <div class="hidden" id="backContent"><div class="pinyin" id="backPinyin"></div><div class="meaning" id="backMeaning"></div><div class="detail" id="synonyms"></div><div class="detail" id="antonyms"></div><div class="detail" id="noteContext"></div><div class="example" id="example"></div></div>
     <div class="sub" id="tapHint" style="margin-top:10px">Nhấn vào thẻ để xem Pinyin, nghĩa, ghi chú và ví dụ</div>
@@ -247,7 +248,7 @@ body[data-theme="dark"] .cal-day.checked{background:#245c3f;color:#d6f7e4;border
   <label class="check-opt"><input type="checkbox" id="autoSpeakToggle" onchange="saveStudyPrefs()"> Tự động đọc khi mở thẻ</label>
   <label class="check-opt"><input type="checkbox" id="slowSpeakToggle" onchange="saveStudyPrefs()"> Đọc chậm (0.75x)</label>
   <label class="check-opt"><input type="checkbox" id="showFrontPinyinToggle" onchange="saveStudyPrefs();renderCard()"> Hiện Pinyin ở mặt trước</label>
-  <p style="font-size:11px;margin-top:8px">Phím tắt: <b>Space</b> lật · <b>←/→</b> chuyển · <b>1</b> Chưa thuộc · <b>2</b> Đã thuộc · <b>3</b> Đọc</p>
+  <p style="font-size:11px;margin-top:8px">Phím tắt: <b>Space</b> lật · <b>←/→</b> chuyển · <b>1</b> Chưa thuộc · <b>2</b> Đã thuộc · <b>3</b> Đọc · <b>4</b> Ví dụ</p>
   <button class="secondary" style="width:100%;margin-top:8px" onclick="shuffleCards()">Xáo trộn thẻ</button>
   <button class="ghost" style="width:100%;margin-top:8px" onclick="resetRatings()">Xóa tiến độ nhóm này</button>
  </aside></div>
@@ -593,7 +594,12 @@ function setView(v) {
     if (tab) tab.classList.toggle("active", x === v);
   });
   if (v === "study") renderCard();
-  if (v === "game") startGame();
+  if (v === "game") {
+    const hasActive = (mode === "speed" ? speedState.rounds?.length : gameQuestions.length) && !gameDone;
+    if (!hasActive) startGame();
+    else if (mode === "speed") renderSpeedBoard();
+    else renderGame();
+  }
   if (v === "stats") renderStreakAndStats();
   if (v === "manage") renderManage();
 }
@@ -1609,7 +1615,10 @@ function renderSpeedBoard() {
   }
 
   area.innerHTML = `
-    <div class="sub" style="margin-top:14px">Lượt ${speedState.roundIdx + 1} / ${speedState.rounds.length} · Chọn 1 chữ Hán bên trái và 1 nghĩa bên phải</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px">
+      <span class="sub">Lượt ${speedState.roundIdx + 1} / ${speedState.rounds.length} · Chọn 1 chữ Hán bên trái và 1 nghĩa bên phải</span>
+      <button type="button" class="secondary mini-btn" onclick="startGame()">🔄 Đổi ván mới</button>
+    </div>
     <div class="speed-grid">
       <div class="speed-col">
         ${speedState.left.map(w => `
@@ -1808,9 +1817,18 @@ function renderGame() {
   if (q.type === "order") {
     const pickedHtml = orderState.picked.length
       ? orderState.picked.map((chipIdx, pos) =>
-          `<button type="button" class="word-chip picked" ${gameAnswered ? "disabled" : ""} onclick="removeOrderChip(${pos})">${esc(q.chips[chipIdx].text)}</button>`
+          `<button type="button" class="word-chip picked" data-tray-pos="${pos}" ${gameAnswered ? "disabled : "" : ""}
+            draggable="${!gameAnswered}"
+            ondragstart="onTrayDragStart(event,${pos})"
+            ondragover="onTrayDragOver(event,${pos})"
+            ondragleave="onTrayDragLeave(event)"
+            ondrop="onTrayDrop(event,${pos})"
+            ontouchstart="onTrayTouchStart(event,${pos})"
+            ontouchmove="onTrayTouchMove(event)"
+            ontouchend="onTrayTouchEnd(event)"
+            onclick="removeOrderChip(${pos})">${esc(q.chips[chipIdx].text)}</button>`
         ).join("")
-      : '<span class="muted" style="font-size:13px">Chạm vào các cụm từ bên dưới theo đúng thứ tự...</span>';
+      : '<span class="muted" style="font-size:13px">Chạm vào cụm từ bên dưới để đưa lên · Kéo thả để đổi vị trí · Chạm lại để gỡ xuống</span>';
 
     const bankHtml = q.chips.map((c, i) =>
       `<button type="button" class="word-chip ${orderState.picked.includes(i) ? "used" : ""}" ${gameAnswered ? "disabled" : ""} onclick="pickOrderChip(${i})">${esc(c.text)}</button>`
@@ -1847,9 +1865,19 @@ function renderGame() {
   const listenBtn = q.type === "listen"
     ? `<div style="margin-top:10px"><button type="button" class="secondary" onclick="speakChinese(gameQuestions[gameIndex].word.term)">🔊 Nghe lại phát âm</button></div>`
     : "";
+  const hasGameEx = !!(q.word?.example || q.type === "order" || q.type === "gcloze");
+  const exShortcutBtn = hasGameEx
+    ? `<button type="button" class="secondary mini-btn" onclick="speakGameExample()" title="Phím tắt: 4">🔊 Ví dụ (4)</button>`
+    : "";
 
   area.innerHTML = `
-    <div class="sub" style="margin-top:18px">Câu ${gameIndex + 1} / ${gameQuestions.length}</div>
+    <div class="sub" style="margin-top:18px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <span>Câu ${gameIndex + 1} / ${gameQuestions.length}</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        ${exShortcutBtn}
+        <button type="button" class="secondary mini-btn" ${gameAnswered ? "disabled" : ""} onclick="refreshCurrentQuestion()">🔄 Đổi câu khác</button>
+      </div>
+    </div>
     <div class="progress"><span style="width:${gameIndex / gameQuestions.length * 100}%"></span></div>
     <div class="quiz-question">${esc(q.prompt)}${listenBtn}</div>
     ${content}
@@ -1858,7 +1886,6 @@ function renderGame() {
       <button id="nextGame" disabled onclick="advanceGame()">${gameIndex === gameQuestions.length - 1 ? "Xem kết quả →" : "Câu tiếp theo →"}</button>
     </div>`;
 
-  playSfx("click");
   if (q.type === "listen" && view === "game" && !gameAnswered) {
     speakChinese(q.word.term);
   }
@@ -1959,11 +1986,136 @@ function pickOrderChip(chipIdx) {
   playSfx("click");
 }
 
-function removeOrderChip(pos) {
+let dragFromPos = -1;
+let touchDragInfo = { pos: -1, sx: 0, sy: 0, moved: false };
+let suppressNextTrayClick = false;
+
+function moveOrderChip(from, to) {
+  if (gameAnswered || from === to || from < 0 || to < 0) return;
+  if (from >= orderState.picked.length || to >= orderState.picked.length) return;
+  const [item] = orderState.picked.splice(from, 1);
+  orderState.picked.splice(to, 0, item);
+  playSfx("click");
+  renderGame();
+}
+
+function onTrayDragStart(e, pos) {
+  dragFromPos = pos;
+  e.dataTransfer.effectAllowed = "move";
+  e.dataTransfer.setData("text/plain", String(pos));
+}
+
+function onTrayDragOver(e) {
+  e.preventDefault();
+  e.currentTarget.classList.add("drag-over");
+}
+
+function onTrayDragLeave(e) {
+  e.currentTarget.classList.remove("drag-over");
+}
+
+function onTrayDrop(e, pos) {
+  e.preventDefault();
+  e.currentTarget.classList.remove("drag-over");
+  const from = dragFromPos >= 0 ? dragFromPos : Number(e.dataTransfer.getData("text/plain"));
+  dragFromPos = -1;
+  moveOrderChip(from, pos);
+}
+
+function onTrayTouchStart(e, pos) {
   if (gameAnswered) return;
+  const t = e.touches[0];
+  touchDragInfo = { pos, sx: t.clientX, sy: t.clientY, moved: false };
+}
+
+function onTrayTouchMove(e) {
+  if (touchDragInfo.pos < 0) return;
+  const t = e.touches[0];
+  if (Math.abs(t.clientX - touchDragInfo.sx) > 12 || Math.abs(t.clientY - touchDragInfo.sy) > 12) {
+    touchDragInfo.moved = true;
+    e.preventDefault();
+    document.querySelectorAll("#orderTray .word-chip").forEach(el => el.classList.remove("drag-over"));
+    const over = document.elementFromPoint(t.clientX, t.clientY)?.closest("[data-tray-pos]");
+    if (over) over.classList.add("drag-over");
+  }
+}
+
+function onTrayTouchEnd(e) {
+  if (touchDragInfo.pos < 0) return;
+  document.querySelectorAll("#orderTray .word-chip").forEach(el => el.classList.remove("drag-over"));
+  if (touchDragInfo.moved) {
+    suppressNextTrayClick = true;
+    const t = e.changedTouches[0];
+    const over = document.elementFromPoint(t.clientX, t.clientY)?.closest("[data-tray-pos]");
+    if (over) {
+      const targetPos = Number(over.getAttribute("data-tray-pos"));
+      moveOrderChip(touchDragInfo.pos, targetPos);
+    }
+  }
+  touchDragInfo.pos = -1;
+}
+
+function removeOrderChip(pos) {
+  if (suppressNextTrayClick) { suppressNextTrayClick = false; return; }
+  if (gameAnswered) return;
+  playSfx("click");
   orderState.picked.splice(pos, 1);
   renderGame();
+}
+
+function speakGameExample() {
+  const q = gameQuestions[gameIndex];
+  if (!q) return;
+  if (q.word && q.word.example) {
+    speakChinese(q.word.example);
+  } else if (q.type === "order" && q.targetClean) {
+    speakChinese(q.targetClean);
+  } else if (q.type === "gcloze" && q.explain) {
+    const zh = (q.explain.match(/[\u4e00-\u9fff，。！？]+/g) || []).slice(-1)[0];
+    if (zh) speakChinese(zh);
+  } else if (q.word) {
+    speakChinese(q.word.term);
+  }
+}
+
+function refreshCurrentQuestion() {
+  if (gameAnswered || gameDone) return;
+  let pool = groupWords();
+  if (mode === "pinyin") {
+    const pyPool = pool.filter(w => w.pinyin && w.pinyin.trim());
+    pool = pyPool.length ? pyPool : db.words.filter(w => w.pinyin && w.pinyin.trim());
+  }
+  const cur = gameQuestions[gameIndex];
+  let fresh = null;
+
+  if (mode === "confuse") {
+    const cand = buildConfusableQuestions(pool, 20).filter(q => q.prompt !== cur.prompt);
+    fresh = cand[0];
+  } else if (mode === "gcloze") {
+    const cand = buildGrammarClozeQuestions(pool, 20).filter(q => q.prompt !== cur.prompt);
+    fresh = cand[0];
+  } else if (mode === "sorder") {
+    const cand = buildSentenceOrderQuestions(pool, 20).filter(q => q.targetClean !== cur.targetClean);
+    fresh = cand[0];
+    if (fresh) orderState = { picked: [] };
+  } else {
+    const distractorPool = pool.length >= 4 ? pool : (mode === "pinyin" ? db.words.filter(w => w.pinyin) : db.words);
+    const usedIds = new Set(gameQuestions.map(x => x.word?.id).filter(Boolean));
+    let avail = pool.filter(w => !usedIds.has(w.id));
+    if (!avail.length) avail = pool.filter(w => w.id !== cur.word?.id);
+    if (avail.length) {
+      const w = avail[Math.floor(Math.random() * avail.length)];
+      fresh = makeQuestion(w, distractorPool);
+    }
+  }
+
+  if (!fresh) {
+    alert("Không còn câu khác trong phạm vi lọc hiện tại để đổi.");
+    return;
+  }
+  gameQuestions[gameIndex] = fresh;
   playSfx("click");
+  renderGame();
 }
 
 function clearOrderChips() {
@@ -2347,15 +2499,19 @@ document.addEventListener("keydown", e => {
     else if (e.key === "1") { e.preventDefault(); rateCard(false); }
     else if (e.key === "2") { e.preventDefault(); rateCard(true); }
     else if (e.key === "3") { e.preventDefault(); speakTerm(); }
+    else if (e.key === "4") { e.preventDefault(); speakExample(); }
   } else if (view === "game") {
-    if (gameDone && (e.code === "ArrowRight" || e.code === "Enter")) {
+    if (e.key === "4") {
+      e.preventDefault();
+      speakGameExample();
+    } else if (gameDone && (e.code === "ArrowRight" || e.code === "Enter")) {
       e.preventDefault();
       startGame();
     } else if (gameAnswered && (e.code === "ArrowRight" || e.code === "Enter")) {
       e.preventDefault();
       advanceGame();
-    } else if (!gameAnswered && ["1", "2", "3", "4"].includes(e.key)) {
-      const idx = Number(e.key) - 1;
+    } else if (!gameAnswered && ["a", "b", "c", "d"].includes(e.key.toLowerCase())) {
+      const idx = "abcd".indexOf(e.key.toLowerCase());
       const btn = document.getElementById("ans" + idx);
       if (btn && !btn.disabled) {
         e.preventDefault();
